@@ -16,6 +16,7 @@ manifest = Machine(
         Package(brew="gh"),
         Package(name="tailscale", cask="tailscale"),
         Package(name="docker", cask="docker-desktop"),
+        Package(cask="chatgpt"),
         Package(brew="go"),
         # Agents
         Package(name="remindctl", brew="steipete/tap/remindctl"),  # reminders
