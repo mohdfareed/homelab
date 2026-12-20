@@ -100,6 +100,7 @@ services:
 
   watchlist-sync:
     build:
+      pull: true
       context: https://github.com/mohdfareed/watchlist-sync.git#latest
       dockerfile: docker/Dockerfile
     container_name: watchlist-sync

@@ -3,7 +3,9 @@
 ## Launcher and secrets
 
 Run `mc deploy -m homelab` to deploy each immediate subdirectory containing
-`compose.yaml`. Projects share the `homelab` Docker network.
+`compose.yaml`. Projects share the `homelab` Docker network. Each deployment
+pulls the latest images and refreshes base images for locally built services.
+A failed pull stops deployment instead of silently reusing a cached image.
 
 Each project lists its 1Password Environment IDs in `env.txt`, one per line;
 later entries take precedence. Optional `secrets.env` files contain vault references.

@@ -129,7 +129,7 @@ def main() -> None:
 
         print(f"deploying {project.name}...", flush=True)
         subprocess.run(
-            [*command, "pull", "--ignore-pull-failures"],
+            [*command, "pull", "--ignore-buildable", "--policy", "always"],
             cwd=project,
             env=project_env,
             check=True,

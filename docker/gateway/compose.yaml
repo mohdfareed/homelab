@@ -6,7 +6,9 @@ name: homelab-gateway
 
 services:
   homelab-gateway:
-    build: .
+    build:
+      context: .
+      pull: true
     container_name: homelab-gateway
     hostname: homelab-gateway
     restart: unless-stopped
