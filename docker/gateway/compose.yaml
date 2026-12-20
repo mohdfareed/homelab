@@ -6,16 +6,13 @@ name: homelab-gateway
 
 services:
   homelab-gateway:
-    image: tailscale/tailscale:latest
+    build: .
     container_name: homelab-gateway
     hostname: homelab-gateway
     restart: unless-stopped
-    # Resolve the template before Tailscale reads its Serve configuration.
-    entrypoint: ["/bin/sh", "-ec"]
-    command:
-      - |
-        sed "s/__TAILNET_NAME__/$${TAILNET_NAME:?}/g" /config/serve.template.json > /tmp/serve.json
-        exec /usr/local/bin/containerboot
+    # Allow Tailscale's 25-second service withdrawal before daemon shutdown.
+    stop_grace_period: 30s
+    entrypoint: ["/bin/sh", "/config/start.sh"]
     environment:
       TAILNET_NAME: ${TAILNET_NAME:?}
       TS_AUTHKEY: ${TS_DOCKER_AUTHKEY:?}
@@ -27,19 +24,8 @@ services:
       TS_STATE_DIR: /var/lib/tailscale
       TS_USERSPACE: "true"
       TS_EXPERIMENTAL_SERVICE_AUTO_ADVERTISEMENT: "true"
-    configs:
-      - source: tailscale-serve
-        target: /config/serve.template.json
     volumes:
       - homelab-gateway-state:/var/lib/tailscale
-
-# =============================================================================
-# MARK: Routes
-# =============================================================================
-
-configs:
-  tailscale-serve:
-    file: ./tailscale-serve.json
 
 networks:
   default:

@@ -1,0 +1,64 @@
+/* Keep controls aligned with Homepage's native service tags. */
+.wake-pc-icon {
+    transform: scale(1.5);
+    mask: url("/homelab/assets/power.svg") no-repeat center / contain;
+}
+
+[data-wake-pc]:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+[data-wake-pc]:disabled .wake-pc-icon {
+    filter: grayscale(1);
+}
+
+/* Battery shell, terminal and fill. The numeric reading remains visible. */
+.homelab-battery-icon {
+    position: relative;
+    width: 18px;
+    height: 10px;
+    border: 1px solid currentColor;
+    border-radius: 2px;
+    padding: 1px;
+}
+
+.homelab-battery-icon::before,
+.homelab-battery-icon::after {
+    content: "";
+    display: block;
+    background: currentColor;
+}
+
+.homelab-battery-icon::before {
+    width: var(--charge);
+    height: 100%;
+}
+
+.homelab-battery-icon::after {
+    position: absolute;
+    right: -3px;
+    top: 2px;
+    width: 2px;
+    height: 4px;
+}
+
+[data-state="charging"] .homelab-battery-icon {
+    color: #10b981;
+}
+
+[data-level="low"] .homelab-battery-icon {
+    color: #f43f5e;
+}
+
+[data-level="medium"] .homelab-battery-icon {
+    color: #fb923c;
+}
+
+[data-level="high"] .homelab-battery-icon {
+    color: #10b981;
+}
+
+[data-homelab-battery][data-state="unavailable"] {
+    opacity: 0.5;
+}

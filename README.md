@@ -33,3 +33,12 @@ After every deployment, review **System Settings -> General -> Sharing**:
 
 Configure native macOS updates in **System Settings -> General -> Software Update
 -> Automatic Updates**. They are independent of `mc upgrade`.
+
+## Host API
+
+On the M1, `scripts/web_api.py` runs after Tailscale connects. Supervisor runs
+Waitress on loopback. Native Tailscale Serve proxies `/api` to it. The API checks
+the owner identity, host and dashboard origin in `api/settings.json`.
+
+- `GET /api/battery` reads the M1 battery and shares samples for 15 seconds.
+- `POST /api/wake-pc` sends Wake-on-LAN packets from the M1 to the PC.

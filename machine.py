@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from app.config.models import Machine, Package
-from config.modules import onepass, shell, ssh, system, terminal
+from config.modules import onepass, shell, ssh, system, tailscale, terminal
 
 manifest = Machine(
     env={
@@ -11,9 +11,8 @@ manifest = Machine(
         "MC_HOMELAB_STORAGE_DIR": Path.home() / ".homelab",
         "MC_HOMELAB_MEDIA_DIR": Path("/Volumes/External HD/Media"),
     },
-    modules=[system, onepass, shell, ssh, terminal],
+    modules=[system, onepass, shell, ssh, tailscale, terminal],
     packages=[
-        Package(name="tailscale", cask="tailscale"),
         Package(name="docker", cask="docker-desktop"),
         Package(cask="chatgpt"),
         Package(brew="go"),
@@ -26,7 +25,7 @@ manifest = Machine(
             name="waitress-serve",
             cmd="uv tool install --with flask waitress",
             up_cmd="uv tool upgrade waitress",
-        ),  # local servers (e.g. wake-pc)
+        ),  # native homelab API
         Package(brew="rsync"),  # file sync
         Package(brew="7zip", winget="7zip.7zip"),  # archiving
         # Content Processing

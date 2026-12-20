@@ -1,0 +1,1 @@
+Dashboard artwork uses the MDI home-automation silhouette by Pictogrammers (Apache-2.0). Colors, scale and background adapted. https://pictogrammers.com/library/mdi/icon/home-automation/

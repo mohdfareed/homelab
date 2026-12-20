@@ -8,6 +8,8 @@ services:
     container_name: homepage
     restart: unless-stopped
     labels:
+      # Recreate the container when startup configuration or widgets change.
+      homelab.config: ${MC_CONFIG_REVISION:-manual}
       homepage.group: Services
       homepage.name: Dashboard
       homepage.icon: mdi-home-automation
@@ -21,8 +23,20 @@ services:
         bind:
           create_host_path: false
       - type: bind
-        source: ./config/wake-pc.css
-        target: /app/public/wake-pc.css
+        source: ./config/custom.css
+        target: /app/public/homelab/custom.css
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./config/assets
+        target: /app/public/homelab/assets
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./config/widgets
+        target: /app/public/homelab/widgets
         read_only: true
         bind:
           create_host_path: false
@@ -59,7 +73,7 @@ services:
         cp /config-source/dashboard.yaml /app/config/services.yaml
         cp /config-source/settings.yaml /app/config/settings.yaml
         cp /config-source/widgets.yaml /app/config/widgets.yaml
-        cp /config-source/wake-pc.js /app/config/custom.js
+        cp /config-source/custom.js /app/config/custom.js
         exec docker-entrypoint.sh node server.js
     environment:
       HOMEPAGE_ALLOWED_HOSTS: dashboard.${TAILNET_NAME:?}.ts.net

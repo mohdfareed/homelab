@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Ultraviolet dashboard">
+ <!-- Original mdi-home-automation silhouette by Pictogrammers (Apache-2.0); colors and scale adapted. https://pictogrammers.com/library/mdi/icon/home-automation/ -->
+ <defs>
+ <linearGradient id="tile" x1="0" y1="0" x2="0.73" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#2d2e35"/><stop offset=".49" stop-color="#14151b"/><stop offset="1" stop-color="#0b0b10"/></linearGradient>
+ <radialGradient id="ambient" cx=".58" cy=".83" r=".69"><stop stop-color="#98a6ff" stop-opacity=".12"/><stop offset="1" stop-color="#98a6ff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="glyph" gradientUnits="userSpaceOnUse" x1="4" y1="3" x2="18" y2="21"><stop stop-color="#9af1ff"/><stop offset=".48" stop-color="#6079ff"/><stop offset="1" stop-color="#a954f6"/></linearGradient>
+ <linearGradient id="rim" x1="0" y1="0" x2=".86" y2=".94" gradientUnits="objectBoundingBox"><stop stop-color="#fff" stop-opacity=".64"/><stop offset=".52" stop-color="#fff" stop-opacity=".11"/><stop offset="1" stop-color="#fff" stop-opacity=".31"/></linearGradient>
+ <clipPath id="silhouette"><path d="M12,3L2,12H5V20H19V12H22L12,3M12,8.5C14.34,8.5 16.46,9.43 18,10.94L16.8,12.12C15.58,10.91 13.88,10.17 12,10.17C10.12,10.17 8.42,10.91 7.2,12.12L6,10.94C7.54,9.43 9.66,8.5 12,8.5M12,11.83C13.4,11.83 14.67,12.39 15.6,13.3L14.4,14.47C13.79,13.87 12.94,13.5 12,13.5C11.06,13.5 10.21,13.87 9.6,14.47L8.4,13.3C9.33,12.39 10.6,11.83 12,11.83M12,15.17C12.94,15.17 13.7,15.91 13.7,16.83C13.7,17.75 12.94,18.5 12,18.5C11.06,18.5 10.3,17.75 10.3,16.83C10.3,15.91 11.06,15.17 12,15.17Z"/></clipPath>
+ </defs>
+ <rect width="512" height="512" fill="url(#tile)"/><rect width="512" height="512" fill="url(#ambient)"/>
+ <g transform="translate(34 29) scale(18.5)">
+ <path transform="translate(0 .30)" d="M12,3L2,12H5V20H19V12H22L12,3M12,8.5C14.34,8.5 16.46,9.43 18,10.94L16.8,12.12C15.58,10.91 13.88,10.17 12,10.17C10.12,10.17 8.42,10.91 7.2,12.12L6,10.94C7.54,9.43 9.66,8.5 12,8.5M12,11.83C13.4,11.83 14.67,12.39 15.6,13.3L14.4,14.47C13.79,13.87 12.94,13.5 12,13.5C11.06,13.5 10.21,13.87 9.6,14.47L8.4,13.3C9.33,12.39 10.6,11.83 12,11.83M12,15.17C12.94,15.17 13.7,15.91 13.7,16.83C13.7,17.75 12.94,18.5 12,18.5C11.06,18.5 10.3,17.75 10.3,16.83C10.3,15.91 11.06,15.17 12,15.17Z" fill="#4535a4" opacity=".82"/>
+ <path d="M12,3L2,12H5V20H19V12H22L12,3M12,8.5C14.34,8.5 16.46,9.43 18,10.94L16.8,12.12C15.58,10.91 13.88,10.17 12,10.17C10.12,10.17 8.42,10.91 7.2,12.12L6,10.94C7.54,9.43 9.66,8.5 12,8.5M12,11.83C13.4,11.83 14.67,12.39 15.6,13.3L14.4,14.47C13.79,13.87 12.94,13.5 12,13.5C11.06,13.5 10.21,13.87 9.6,14.47L8.4,13.3C9.33,12.39 10.6,11.83 12,11.83M12,15.17C12.94,15.17 13.7,15.91 13.7,16.83C13.7,17.75 12.94,18.5 12,18.5C11.06,18.5 10.3,17.75 10.3,16.83C10.3,15.91 11.06,15.17 12,15.17Z" fill="url(#glyph)" stroke="url(#rim)" stroke-width=".095" stroke-linejoin="round"/>
+ <g clip-path="url(#silhouette)"><path d="M1 10L11.7 2.8 23 11.3Q12.5 7.4 1 13z" fill="#fff" opacity=".15"/></g>
+ </g></svg>

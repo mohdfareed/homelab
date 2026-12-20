@@ -1,9 +1,5 @@
 {
-  "host": "homelab.tail2a477.ts.net",
-  "origin": "https://dashboard.tail2a477.ts.net",
-  "login": "mohdfareed@github",
-  "port": 8766,
-  "cooldown_seconds": 2.5,
+  "cooldown_seconds": 2,
   "timeout_seconds": 5,
   "interfaces": {
     "Realtek PCIe 2.5GbE Family Controller": {

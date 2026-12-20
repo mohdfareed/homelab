@@ -1,6 +1,16 @@
 ---
 title: Dashboard
-favicon: mdi-home-automation
+favicon: /homelab/assets/v2-180.png
+pwa:
+  icons:
+    - src: /homelab/assets/v2-192.png
+      sizes: 192x192
+      type: image/png
+      purpose: any maskable
+    - src: /homelab/assets/v2-512.png
+      sizes: 512x512
+      type: image/png
+      purpose: any maskable
 
 headerStyle:
 hideVersion: true

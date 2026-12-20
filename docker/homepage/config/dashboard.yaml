@@ -1,6 +1,7 @@
 ---
 - Machines:
     - Homelab:
+        id: homelab
         icon: mdi-server-network
         description: MacBook Air
         widget:

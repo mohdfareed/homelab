@@ -8,3 +8,8 @@ updates:
     groups:
       containers:
         patterns: ["*"]
+
+  - package-ecosystem: "docker"
+    directory: "/docker/gateway"
+    schedule:
+      interval: "monthly"

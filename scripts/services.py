@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Deploy the Compose projects directly under the homelab Docker directory."""
 
+import hashlib
 import os
 import shutil
 import subprocess
@@ -73,7 +74,10 @@ def main() -> None:
                 check=False,
             )
             if result.returncode:
-                print(f"1Password could not load secrets for {compose.parent.name}.", flush=True)
+                print(
+                    f"1Password could not load secrets for {compose.parent.name}.",
+                    flush=True,
+                )
                 replace_token(environment)
                 break  # Recheck every project's access with the replacement token.
         else:
@@ -116,13 +120,33 @@ def main() -> None:
             ]
         )
 
+        # Compose does not detect content changes inside bind-mounted directories.
+        # Track config/ revision using a label with the hash of file names and contents.
+        project_env = environment.copy()
+        config = project / "config"
+        if config.is_dir():
+            project_env["MC_CONFIG_REVISION"] = _config_revision(config)
+
         print(f"deploying {project.name}...", flush=True)
         subprocess.run(
-            [*command, "pull", "--ignore-pull-failures"], cwd=project, env=environment, check=True
+            [*command, "pull", "--ignore-pull-failures"],
+            cwd=project,
+            env=project_env,
+            check=True,
         )
-        subprocess.run([*command, "up", "-d", "--build"], cwd=project, env=environment, check=True)
+        subprocess.run([*command, "up", "-d", "--build"], cwd=project, env=project_env, check=True)
 
     print("all services deployed.")
+
+
+def _config_revision(directory: Path) -> str:
+    """Fingerprint managed configuration, including file names, for Compose labels."""
+    revision = hashlib.sha256()
+    for path in sorted(directory.rglob("*")):
+        if path.is_file() and not path.is_symlink() and not path.name.startswith("."):
+            revision.update(path.relative_to(directory).as_posix().encode())
+            revision.update(hashlib.sha256(path.read_bytes()).digest())
+    return revision.hexdigest()
 
 
 # =============================================================================
@@ -137,7 +161,10 @@ def _wait_for_docker() -> None:
     print("waiting for docker daemon...", flush=True)
     for attempt in range(30):
         result = subprocess.run(
-            ["docker", "info"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False
+            ["docker", "info"],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
         )
         if result.returncode == 0:
             return
