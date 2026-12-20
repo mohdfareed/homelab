@@ -20,13 +20,14 @@
 
 ```mermaid
 flowchart TD
-    Plex["Plex Account"] -->|Watchlist| Sync["watchlist-sync"]
-    Sync -.->|Movie| Scryer
+    Lists["Plex and Trakt watchlists"] --> Scryer
+    Sync["watchlist-sync"] -.->|Trigger syncs| Scryer
+    PlexServer["Plex Media Server"] -->|Watch history| Scryer
     Indexers["Usenet indexer"] -->|Metadata| Scryer
     Scryer -->|Requests| Weaver
 
     Weaver -->|Downloads| Import["Shared Folder"]
-    Import -->|Files| PlexServer["Plex Media Server"]
+    Import -->|Files| PlexServer
     PlexServer -->|Movie| Infuse["Infuse"]
 ```
 
@@ -92,7 +93,12 @@ Create the admin account, then configure:
 - Plan for direct play or software transcoding: Docker's Linux VM does not provide
   macOS VideoToolbox hardware transcoding.
 
-The Plex watchlist is synced to Scryer, which will download new items automatically.
-This is done via [watchlist-sync](https://github.com/mohdfareed/watchlist-sync).
-Supply `SCRYER_API_KEY` through the launcher's secret references after creating the
-key in Scryer.
+### watchlist-sync
+
+Follow the desired Plex and Trakt watchlists in **Scryer → Lists → Personal**.
+Supply the list owner's `SCRYER_API_KEY` through the launcher's secret
+references. The owner needs **Manage System Settings** for watch history.
+
+[watchlist-sync](https://github.com/mohdfareed/watchlist-sync) asks Scryer to
+refresh all enabled personal lists every 60 seconds and watch history from
+all enabled media servers every 15 minutes.
