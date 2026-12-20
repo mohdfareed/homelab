@@ -69,7 +69,8 @@ Create the admin account, then configure:
     in file metadata causing subtitle time correction in Scryer to fail to
     find the subtitles on the server.
 - Set `Import Behavior` of all catalogs to `Move`.
-- Connect Plex. Set base URL to `http://plex:32400`.
+- In **Integrations → Media Servers**, set the Plex base URL to `http://plex:32400`
+  on the shared `homelab` network.
 - Enable Telegram and Plex notifications.
   - Telegram:
     - Download Failed
