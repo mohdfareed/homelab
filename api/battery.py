@@ -40,11 +40,15 @@ def _sample():
     if not match or "present: false" in result.stdout or int(match[1]) > 100:
         return unavailable
 
+    # pmset may report "(no estimate)" or "calculating" instead of a duration.
+    estimate = re.match(r"\s*(\d+):([0-5]\d)\s+remaining\b", result.stdout[match.end() :])
+    minutes = int(estimate[1]) * 60 + int(estimate[2]) if estimate else None
     state = match[2].strip()
     return {
         "percent": int(match[1]),
         "charging": state == "charging",
         "state": state,
+        "remaining_minutes": minutes,
         "power_source": "AC" if "'AC Power'" in result.stdout else "battery",
         "sampled_at": time.time(),
     }

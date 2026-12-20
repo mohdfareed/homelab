@@ -1,8 +1,40 @@
+// The first matching upper bound sets the fill color, including while charging.
+const BATTERY_LEVELS = [
+  { max: 20, color: "#f43f5e" }, // Low, rose
+  { max: 80, color: "#fb923c" }, // Medium, orange
+  { max: 100, color: "#10b981" }, // High, green
+];
+
+const BATTERY_STATES = {
+  charging: { title: "Charging", prefix: "⚡ ", estimate: "until full" },
+  onBattery: { title: "On battery", estimate: "remaining" },
+  charged: { title: "Fully charged" },
+  dischargingOnAC: { title: "Discharging while plugged in", estimate: "remaining" },
+  pluggedIn: { title: "Plugged in, not charging" },
+  unavailable: { title: "Battery unavailable", placeholder: "—" },
+};
+
+function batteryState(reading) {
+  if (!reading) return BATTERY_STATES.unavailable;
+  if (reading.charging) return BATTERY_STATES.charging;
+  if (reading.power_source === "battery") return BATTERY_STATES.onBattery;
+  if (reading.state === "charged") return BATTERY_STATES.charged;
+  if (reading.state === "discharging") return BATTERY_STATES.dischargingOnAC;
+  return BATTERY_STATES.pluggedIn;
+}
+
+function tooltip(state, minutes) {
+  if (!state.estimate || !Number.isInteger(minutes) || minutes <= 0) return state.title;
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  const duration = [hours && `${hours}h`, remainder && `${remainder}m`].filter(Boolean).join(" ");
+  return `${state.title} · ${duration} ${state.estimate}`;
+}
+
 // Read the M1 battery while the dashboard is visible.
 export function initialize(api, mountWidget) {
   let indicator;
   let reading = null;
-  let unavailable = false;
   let pending = false;
 
   function mount(controls) {
@@ -15,7 +47,7 @@ export function initialize(api, mountWidget) {
     content.className = "flex items-center gap-1 p-4 text-xs rounded-b-[3px] " +
       "hover:bg-theme-500/10 dark:hover:bg-theme-900/20";
     const icon = document.createElement("span");
-    icon.className = "block h-3 w-3 homelab-battery-icon";
+    icon.className = "homelab-battery-icon";
     icon.setAttribute("aria-hidden", "true");
     const percent = document.createElement("span");
     percent.dataset.batteryPercent = "";
@@ -31,33 +63,18 @@ export function initialize(api, mountWidget) {
     if (!indicator?.isConnected) return;
     // Clear old percentages after a failed read or a suspended browser tab.
     const fresh = reading && Date.now() - reading.sampled_at * 1000 <= 90000;
-    const valid = fresh && !unavailable;
-    const percent = valid ? `${reading.percent}%` : "—";
-    const title = !valid
-      ? "Battery unavailable"
-      : reading.charging
-      ? "Charging"
-      : reading.power_source === "battery"
-      ? "On battery"
-      : reading.state === "charged"
-      ? "Fully charged"
-      : reading.state === "discharging"
-      ? "Discharging while plugged in"
-      : "Plugged in, not charging";
-    const label = `Battery ${percent}: ${title}`;
+    const sample = fresh ? reading : null;
+    const state = batteryState(sample);
+    const title = tooltip(state, sample?.remaining_minutes);
+    const display = sample ? `${state.prefix ?? ""}${sample.percent}%` : state.placeholder;
+    const level = sample && BATTERY_LEVELS.find(({ max }) => sample.percent <= max);
+
     const icon = indicator.querySelector(".homelab-battery-icon");
-    indicator.dataset.level = !valid
-      ? ""
-      : reading.percent <= 20
-      ? "low"
-      : reading.percent <= 80
-      ? "medium"
-      : "high";
-    icon.style.setProperty("--charge", valid ? percent : "0%");
-    indicator.dataset.state = valid ? (reading.charging ? "charging" : "ready") : "unavailable";
+    icon.style.setProperty("--charge", sample ? `${sample.percent}%` : "0%");
+    icon.style.color = level?.color ?? "";
+    indicator.toggleAttribute("data-unavailable", !sample);
     indicator.title = title;
-    indicator.setAttribute("aria-label", label);
-    const display = valid && reading.charging ? "⚡ " + percent : percent;
+    indicator.setAttribute("aria-label", sample ? `Battery ${sample.percent}%, ${title}` : title);
     const value = indicator.querySelector("[data-battery-percent]");
     if (value.textContent !== display) value.textContent = display;
   }
@@ -74,7 +91,7 @@ export function initialize(api, mountWidget) {
         cache: "no-store",
         signal: AbortSignal.timeout(5000),
       });
-      if (!response.ok) throw new Error("Battery unavailable");
+      if (!response.ok) throw new Error(BATTERY_STATES.unavailable.title);
       const result = await response.json();
       if (
         !Number.isInteger(result.percent) || result.percent < 0 || result.percent > 100 ||
@@ -85,9 +102,8 @@ export function initialize(api, mountWidget) {
         throw new Error("Invalid battery reading");
       }
       reading = result;
-      unavailable = false;
     } catch {
-      unavailable = true;
+      reading = null;
     } finally {
       pending = false;
       render();

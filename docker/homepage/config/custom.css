@@ -13,11 +13,15 @@
     filter: grayscale(1);
 }
 
-/* Battery shell, terminal and fill. The numeric reading remains visible. */
+/* The fill grows up from the bottom. Keep the terminal above the shell. */
 .homelab-battery-icon {
     position: relative;
-    width: 18px;
-    height: 10px;
+    display: flex;
+    align-items: flex-end;
+    box-sizing: border-box;
+    width: 10px;
+    height: 16px;
+    margin-top: 2px;
     border: 1px solid currentColor;
     border-radius: 2px;
     padding: 1px;
@@ -31,34 +35,18 @@
 }
 
 .homelab-battery-icon::before {
-    width: var(--charge);
-    height: 100%;
+    width: 100%;
+    height: var(--charge);
 }
 
 .homelab-battery-icon::after {
     position: absolute;
-    right: -3px;
-    top: 2px;
-    width: 2px;
-    height: 4px;
+    top: -3px;
+    left: 2px;
+    width: 4px;
+    height: 2px;
 }
 
-[data-state="charging"] .homelab-battery-icon {
-    color: #10b981;
-}
-
-[data-level="low"] .homelab-battery-icon {
-    color: #f43f5e;
-}
-
-[data-level="medium"] .homelab-battery-icon {
-    color: #fb923c;
-}
-
-[data-level="high"] .homelab-battery-icon {
-    color: #10b981;
-}
-
-[data-homelab-battery][data-state="unavailable"] {
+[data-homelab-battery][data-unavailable] {
     opacity: 0.5;
 }
