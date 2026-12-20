@@ -16,8 +16,7 @@
 /* The fill grows up from the bottom. Keep the terminal above the shell. */
 .homelab-battery-icon {
     position: relative;
-    display: flex;
-    align-items: flex-end;
+    display: block;
     box-sizing: border-box;
     width: 10px;
     height: 16px;
@@ -25,21 +24,19 @@
     border: 1px solid currentColor;
     border-radius: 2px;
     padding: 1px;
+    background: linear-gradient(to top, currentColor var(--charge), transparent 0) content-box;
 }
 
-.homelab-battery-icon::before,
+.homelab-battery-icon[data-charging]::before {
+    content: "";
+    position: absolute;
+    inset: 2px 1.5px;
+    background: center / contain no-repeat url("/homelab/assets/bolt.svg");
+}
+
 .homelab-battery-icon::after {
     content: "";
-    display: block;
     background: currentColor;
-}
-
-.homelab-battery-icon::before {
-    width: 100%;
-    height: var(--charge);
-}
-
-.homelab-battery-icon::after {
     position: absolute;
     top: -3px;
     left: 2px;

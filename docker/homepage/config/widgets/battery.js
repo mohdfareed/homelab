@@ -6,7 +6,7 @@ const BATTERY_LEVELS = [
 ];
 
 const BATTERY_STATES = {
-  charging: { title: "Charging", prefix: "⚡ ", estimate: "until full" },
+  charging: { title: "Charging", estimate: "until full" },
   onBattery: { title: "On battery", estimate: "remaining" },
   charged: { title: "Fully charged" },
   dischargingOnAC: { title: "Discharging while plugged in", estimate: "remaining" },
@@ -66,10 +66,11 @@ export function initialize(api, mountWidget) {
     const sample = fresh ? reading : null;
     const state = batteryState(sample);
     const title = tooltip(state, sample?.remaining_minutes);
-    const display = sample ? `${state.prefix ?? ""}${sample.percent}%` : state.placeholder;
+    const display = sample ? `${sample.percent}%` : state.placeholder;
     const level = sample && BATTERY_LEVELS.find(({ max }) => sample.percent <= max);
 
     const icon = indicator.querySelector(".homelab-battery-icon");
+    icon.toggleAttribute("data-charging", state === BATTERY_STATES.charging);
     icon.style.setProperty("--charge", sample ? `${sample.percent}%` : "0%");
     icon.style.color = level?.color ?? "";
     indicator.toggleAttribute("data-unavailable", !sample);
