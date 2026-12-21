@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from app.config.models import Machine, Package
-from config.modules import onepass, shell, ssh, system, tailscale, terminal
+from config.modules import agents, onepass, shell, ssh, system, tailscale, terminal
 
 manifest = Machine(
     env={
@@ -11,10 +11,9 @@ manifest = Machine(
         "MC_HOMELAB_STORAGE_DIR": Path.home() / ".homelab",
         "MC_HOMELAB_MEDIA_DIR": Path("/Volumes/External HD/Media"),
     },
-    modules=[system, onepass, shell, ssh, tailscale, terminal],
+    modules=[system, onepass, shell, ssh, tailscale, terminal, agents],
     packages=[
         Package(name="docker", cask="docker-desktop"),
-        Package(cask="chatgpt"),
         Package(brew="go"),
         # Agents
         Package(name="remindctl", brew="steipete/tap/remindctl"),  # reminders
