@@ -5,12 +5,7 @@
 }
 
 [data-wake-pc]:disabled {
-    opacity: 0.5;
     cursor: wait;
-}
-
-[data-wake-pc]:disabled .wake-pc-icon {
-    filter: grayscale(1);
 }
 
 /* The fill grows up from the bottom. Keep the terminal above the shell. */

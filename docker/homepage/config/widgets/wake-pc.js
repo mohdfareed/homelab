@@ -1,8 +1,7 @@
 // Shared by the power button tooltip, accessible label and live status.
 const WAKE_MESSAGES = {
-  idle: "Wake PC",
   sending: "Sending wake request…",
-  sent: "Wake sent",
+  sent: "Waiting for PC to come online…",
   denied: "Wake denied: check Tailscale access.",
   cooldown: "Wait a moment, then retry.",
   serverError: "Wake failed: check helper log.",
@@ -12,7 +11,6 @@ const WAKE_MESSAGES = {
 };
 
 function responseMessage(response) {
-  if (response.ok) return WAKE_MESSAGES.sent;
   if (response.status === 403) return WAKE_MESSAGES.denied;
   if (response.status === 429) return WAKE_MESSAGES.cooldown;
   if (response.status >= 500) return WAKE_MESSAGES.serverError;
@@ -21,18 +19,64 @@ function responseMessage(response) {
 
 // Wake requests are explicit user actions. Preserve the in-flight state across rerenders.
 export function initialize(api, mountWidget) {
-  let busy = false;
+  let sending = false;
+  let wakeTimer;
+  let coolingDown = false;
   let message = "";
   let errorTimer;
+  let lastSeen = NaN;
+  let pending = false;
+
+  // Use the same Homepage proxy as the Machines → PC card.
+  async function refresh() {
+    if (pending || document.hidden) return;
+    pending = true;
+
+    try {
+      const url = "/api/services/proxy?group=Machines&service=PC&index=0&endpoint=device";
+      const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(5000) });
+      const device = response.ok ? await response.json() : null;
+
+      lastSeen =
+        !device?.error && !device?.message && typeof device?.lastSeen === "string" ? Date.parse(device.lastSeen) : NaN;
+    } catch {
+      lastSeen = NaN;
+    } finally {
+      pending = false;
+      updateStatus();
+    }
+  }
 
   function updateStatus() {
+    const age = Date.now() - lastSeen;
+    const online = age >= -5000 && age <= 60000;
+    if (online && wakeTimer) {
+      clearTimeout(wakeTimer);
+      wakeTimer = undefined;
+    }
+
     const button = document.querySelector("[data-wake-pc]");
     const status = document.querySelector("[data-wake-status]");
     if (!button || !status) return;
-    button.disabled = busy;
-    button.title = message || WAKE_MESSAGES.idle;
+
+    button.disabled = sending || Boolean(wakeTimer) || coolingDown;
+    let label = "Wake PC — Status unavailable";
+    let color = "bg-yellow-500";
+    if (sending || wakeTimer) {
+      label = sending ? WAKE_MESSAGES.sending : WAKE_MESSAGES.sent;
+      color = "bg-blue-500";
+    } else if (online) {
+      label = "Wake PC — Seen within the last minute";
+      color = "bg-emerald-500";
+    } else if (age > 60000) {
+      label = "Wake PC — Last seen over a minute ago";
+      color = "bg-red-500";
+    }
+
+    button.querySelector(".wake-pc-icon").className = `block h-3 w-3 wake-pc-icon ${color}`;
+    button.title = message || label;
     button.setAttribute("aria-label", button.title);
-    if (status.textContent !== message) status.textContent = message;
+    if (status.textContent !== button.title) status.textContent = button.title;
   }
 
   function mount(controls) {
@@ -42,10 +86,10 @@ export function initialize(api, mountWidget) {
     button.dataset.wakePc = "";
 
     const indicator = document.createElement("span");
-    indicator.className = "w-auto text-center overflow-hidden p-4 rounded-b-[3px] " +
-      "hover:bg-theme-500/10 dark:hover:bg-theme-900/20";
+    indicator.className =
+      "w-auto text-center overflow-hidden p-4 rounded-b-[3px] " + "hover:bg-theme-500/10 dark:hover:bg-theme-900/20";
     const icon = document.createElement("span");
-    icon.className = "block h-3 w-3 bg-emerald-500 wake-pc-icon";
+    icon.className = "wake-pc-icon";
     icon.setAttribute("aria-hidden", "true");
     indicator.append(icon);
     button.append(indicator);
@@ -60,14 +104,13 @@ export function initialize(api, mountWidget) {
     button.addEventListener("click", async (event) => {
       event.preventDefault();
       event.stopPropagation();
-      if (busy) return;
+      if (button.disabled) return;
 
       clearTimeout(errorTimer);
-      busy = true;
-      message = WAKE_MESSAGES.sending;
+      sending = true;
+      message = "";
       updateStatus();
       let retryAfter = 0;
-      let sent = false;
 
       try {
         const response = await fetch(new URL("wake-pc", api), {
@@ -79,24 +122,35 @@ export function initialize(api, mountWidget) {
           signal: AbortSignal.timeout(10000),
         });
         retryAfter = Number(response.headers.get("Retry-After"));
-        sent = response.ok;
-        message = responseMessage(response);
+        if (response.ok) {
+          wakeTimer = setTimeout(() => {
+            wakeTimer = undefined;
+            updateStatus();
+            refresh();
+          }, 60000);
+        } else {
+          message = responseMessage(response);
+        }
       } catch (error) {
         message = error.name === "TimeoutError" ? WAKE_MESSAGES.timeout : WAKE_MESSAGES.networkError;
-      } finally {
-        // Error feedback lasts five seconds independently of the server cooldown.
-        if (!sent) {
-          errorTimer = setTimeout(() => {
-            message = "";
-            updateStatus();
-          }, 5000);
-        }
-        updateStatus();
-        if (retryAfter > 0) await new Promise((resolve) => setTimeout(resolve, retryAfter * 1000));
-        if (sent) message = "";
-        busy = false;
-        updateStatus();
       }
+
+      sending = false;
+      if (message) {
+        errorTimer = setTimeout(() => {
+          message = "";
+          updateStatus();
+        }, 5000);
+      }
+
+      if (retryAfter > 0) {
+        coolingDown = true;
+        setTimeout(() => {
+          coolingDown = false;
+          updateStatus();
+        }, retryAfter * 1000);
+      }
+      updateStatus();
     });
     controls.append(status, button);
     updateStatus();
@@ -104,4 +158,7 @@ export function initialize(api, mountWidget) {
   }
 
   mountWidget("pc", mount);
+  document.addEventListener("visibilitychange", refresh);
+  setInterval(refresh, 15000);
+  refresh();
 }
