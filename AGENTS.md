@@ -1,70 +1,48 @@
 # Homelab
 
-This public repository is also the `config/modules/homelab` submodule of
-`mohdfareed/machine`. Keep reusable host provisioning, including the VM and
-management link, here. Physical machine preferences belong in the parent manifest.
+This public repository also runs as the `config/modules/homelab` submodule
+of `mohdfareed/machine`. It must remain usable as a standalone server checkout.
 
-## Approval and preservation
+## Access and recovery
 
 - **Before SSH, deployment or any live change**, the owner must review the
-  repository changes and explicitly approve deployment. A request to review
-  configuration permits local inspection only.
-- Preserve media, runtime state and recovery copies. Never expose credentials
-  or commit tokens, private values, databases or machine-generated data.
-  Keep services private to Tailscale. Never enable Funnel or publish host ports.
-- For deployment read `.agents/skills/homelab-deployment/SKILL.md`. For backup
-  or volume cleanup read `.agents/skills/homelab-backup/SKILL.md`. Pruning needs
-  explicit approval for the unused volumes and verified backups.
-- Follow `README.md` for Linux server storage and `docker/README.md` for
-  project setup. Preserve owner-written commands, tables and diagrams. Keep
-  migration steps out of permanent guides. Use temporary checks for machine configuration
-  and scripts. Permanent tests belong to the parent application's business logic.
+  repository changes and explicitly approve deployment. Review source without
+  contacting the host. Even `homelab status` and `homelab storage` use SSH.
+- For provisioning or service updates, read
+  `.agents/skills/homelab-deployment/SKILL.md`. For backups or volume cleanup,
+  read `.agents/skills/homelab-backup/SKILL.md`. Deleting volumes requires
+  verified backups and separate approval for the named volumes.
+- Preserve edits, media, runtime state and recovery copies. Never format
+  disks, recursively change ownership, or reset or clean the server checkout.
+  Never expose credentials or commit private values or generated state.
 
-## Script readability
+## Boundaries to preserve
 
-- Read changed help and docstrings against the whole command or function.
-  Describe its purpose, inputs and effects. Explain unusual branches locally.
-  Check examples against the launcher, including which host runs each step.
-- Preserve section markers, parameter help and comments that explain decisions.
-  Keep long argument lists easy to scan. Judge simplifications by the logic
-  and maintenance they remove, never by the number of lines saved.
+- Keep physical machine choices in the parent manifest. Keep server scripts
+  independent of the host OS and `mc` imports. Deploy the exact pushed
+  homelab commit selected on Windows, even if the remote branch moves.
+- Verify the live filesystem UUID against the configured mount before creating
+  storage directories. A missing HDD must leave management SSH usable without
+  letting Docker or Samba write to the system disk. Preserve existing ownership,
+  including the fixed container identity for Watchlist Sync.
+- Keep services private. Use one Tailscale gateway and the independent Windows
+  management link. Never enable Funnel, publish container ports on the host
+  or expose SSH or SMB to the LAN. Use `tag:homelab` for the gateway and
+  Services. Add `tag:media` only to family-facing web Services.
+- Follow `docker/README.md` for new services. Keep service names out of the
+  launcher and dashboard labels beside their apps. Use Usenet only through
+  Weaver for media acquisition.
+- On Ubuntu, use a 1Password service account and isolate each project's
+  secrets. Check every project's access before modifying containers. Keep
+  the token out of Compose and preserve the saved token until a replacement
+  passes all checks. Never prompt for credentials on Docker failure.
+  If a token is needed and a private prompt is unavailable, stop.
 
-## Storage and Compose
+## Local changes
 
-- Keep server scripts independent of the host OS and Machine imports.
-  Put Linux commands in `scripts/server/` and server settings in `config/`,
-  including `config/systemd/` for units and `config/cloud-init/` for the installer.
-  Use platform-specific top-level scripts for shared host settings such as AC sleep.
-  Use Usenet through Weaver only for media acquisition.
-- Fetch the exact pushed homelab commit selected on Windows. Preserve local
-  changes on both sides. Never reset or clean the server checkout during deploy.
-- Keep storage paths and service choices in configuration. Verify the mount
-  before creating directories. Server initialization owns the mount, media
-  layout, share permissions and fixed-UID watchlist state. Leave other app
-  directories to Compose. Never format disks or recursively change ownership.
-- Discover visible immediate `docker/` children with `compose.yaml`. Run each
-  project from its own directory on the shared external `homelab` network.
-  Keep service names out of launcher code. Use `${VAR:?}` for required values.
-  Put extension anchors first and named volumes last. Preserve section ordering.
-- Use a separate `op run` per project with the 1Password CLI 2.41.0 or newer, ordered
-  `env.txt` IDs and optional reference-only `secrets.env`. Prefer vault, item
-  and field IDs. Keep the service-account token local and out of Compose.
-  On the server, use service-account authentication exclusively. Never load
-  another project's values or expose secrets to the general deployment environment.
-- Preflight every project's references with a no-op child before runtime changes.
-  Missing or rejected tokens may prompt privately in an interactive terminal.
-  Preserve the saved token on decline or empty input. Recheck all projects
-  after replacement. Stop on noninteractive failure. Docker errors never
-  trigger credential prompts.
-
-## Routing and access
-
-- Use one Tailscale Services gateway with the official `tailscale/tailscale:latest`
-  image and central static JSON routes. Set the tailnet DNS suffix from `TAILNET_NAME`.
-- Use `tag:homelab` for the gateway and all Services. Add `tag:media` only for
-  family-accessible Services. Base access and auto-approval on these tags.
-- Keep gateway, media and Homepage in separate projects. Use `dashboard` as
-  the user-facing name and Tailscale Service identity for Homepage.
-  Keep native labels beside each app and static entries for physical hosts.
-  Keep ordinary additions in Compose and Tailscale Admin. Avoid sidecars,
-  service generators and dependencies just to cross-check personal configuration.
+- Verify commands against `homelab.ps1` and the server entry point. State
+  which host runs each step. Preserve parameter help, section markers and
+  owner-written examples. Keep one-time migration work out of permanent setup.
+- Use disposable data and mock credentials for local checks. When working
+  inside Machine, follow its root `AGENTS.md` for repository checks.
+  Distinguish local verification from testing the VM, storage and routes.

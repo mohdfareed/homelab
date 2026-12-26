@@ -1,44 +1,38 @@
 ---
 name: homelab-backup
-description: Plan or perform an on-demand homelab backup, verify recovery copies, or assess Docker volume cleanup. Use existing tools and preserve media.
+description: Run or verify a homelab Restic backup, check restore coverage, or assess Docker volumes for cleanup on Ubuntu.
 ---
 
 # Back up homelab state
 
-Read the homelab AGENTS.md and storage notes in README.md. Before SSH or any
-live change, require owner review of repository changes and explicit deployment
-approval. Confirm the backup scope and destination. Backup authorization alone
-does not authorize pruning.
+Read the storage and recovery steps in `README.md`. Before SSH or live
+changes, require owner review of repository changes and explicit deployment
+approval. Confirm the backup scope and acceptable downtime.
 
-## Inventory and capture
+## Match the backup to the data
 
-1. Identify configuration, bind mounts, named and anonymous volumes, databases
-   and every consumer, including stopped containers. Distinguish local state
-   from the storage HDD. Record which services are running.
-2. Check destination capacity and permissions. Protect credential-bearing
-   copies. Keep existing recovery copies intact and never delete media.
-3. Use existing tools for consistent captures. Prefer database-native backups
-   where appropriate. If writers must stop, limit interruption to affected,
-   authorized services. Track and restore their prior state even on failure.
+- `homelab backup` snapshots the Ubuntu user's `~/.homelab` on one filesystem.
+  It excludes Plex cache and logs. It does **not** cover Docker volumes
+  (including gateway identity), media, Drive or Time Machine.
+- For other data, identify the actual binds, volumes and consumers, including
+  stopped containers. Use a consistent, application-specific backup where
+  needed. Protect credential-bearing copies and preserve existing backups.
 
-For the managed server, review `scripts/server/backup.py` and use `homelab backup`
-from Windows. Confirm the expected UUID and initialized Restic repository
-at `/srv/storage/Backups/Homelab`. The snapshot covers the server user's
-`~/.homelab` except Plex cache and logs. Docker volumes including the gateway
-identity, media, Drive and Time Machine are outside its scope. Review running
-writers before invoking the command. It stops them without prompting.
-Check `homelab status` afterward even on failure.
+## Run the approved backup
 
-## Verify before cleanup
+1. Verify the storage UUID, free space and initialized Restic repository at
+   `/srv/storage/Backups/Homelab`. Keep the recovery password separately.
+2. Record running writers. From Windows, `homelab backup` stops containers
+   with overlapping writable bind mounts without prompting. Account for
+   any non-container writers separately.
+3. Check `homelab status` even after failure. Verify the original writers
+   resumed and are healthy. Confirm the new snapshot and test an isolated
+   restore of the required files or databases. A metadata check alone
+   cannot establish recoverability.
 
-- Check archive integrity and expected contents. Test database health on
-  isolated copies. Confirm service recovery and health. If verification fails,
-  stop cleanup, preserve copies and report the failure.
-- Keep all snapshots. Review retention separately only when requested.
-- Present verified candidates by name for approval. A general cleanup request
-  does not authorize deleting specific volumes. Only prune explicitly approved
-  unused volumes with verified backups.
-  Recheck all attachments immediately before each deletion. Skip changed,
-  attached or uncertain volumes. Avoid blanket prune commands.
-- Report protected backup locations, verified contents, service status and any
-  remaining recovery or cleanup decisions without disclosing secrets.
+## Before removing volumes
+
+Retain snapshots. For each candidate, verify its own recovery copy and
+get explicit approval by name. Recheck all attachments immediately before
+deletion. Skip changed, attached or uncertain volumes. Never run a blanket
+prune. A backup request alone authorizes no deletion.

@@ -1,41 +1,46 @@
 ---
 name: homelab-deployment
-description: Review, deploy or verify the Ubuntu server's Compose projects, mounted storage and private Tailscale routing using the machine repository.
+description: Plan, apply or verify homelab VM provisioning on Windows, Ubuntu setup or a Compose deployment.
 ---
 
 # Deploy the homelab
 
 ## Review locally
 
-Read this repository's AGENTS.md, README.md and docker/README.md. Review the
-submodule diff separately from the parent pointer. Check module.py, the affected
-Compose files and relevant routes. Keep gateway, media and Homepage independent.
-Summarize affected services, storage and access changes.
+Review the launcher and affected server files. In a Machine checkout,
+compare the submodule's HEAD and pending changes with the parent pointer.
+Summarize which services, data and access paths can change. Use `README.md`
+for provisioning and `docker/README.md` for routes and secrets.
 
-**Stop before SSH, deployment or any live change until the owner has reviewed
-the changes and explicitly approved deployment.** Do not infer approval from
-the presence of this skill or access to a machine.
+**Wait for owner review of the changes and explicit deployment approval
+before SSH or any live action.** Publishing a commit needs its own authorization.
 
-## Verify prerequisites on the approved host
+## Choose the operation on Windows
 
-Check the submodule revision and all pending changes, including the Windows
-launcher and provisioning scripts. Verify that the selected homelab commit
-is available on GitHub. Never push without explicit authorization.
-Preserve any edits in `~/homelab/`.
+Use `mc show home` to identify the active checkout. For setup and deploy,
+verify the selected homelab commit is available on GitHub. The launcher
+refuses staged, modified or untracked files in `config/`, `docker/` or
+`scripts/server/`. Ubuntu also rejects ignored files in `~/homelab`.
+Preserve changes on both hosts.
 
-For provisioning, check cloud-init, the private SSH link, storage UUID,
-mount and ownership, Docker subnet and existing firewall and Samba rules.
-Keep console access available while verifying a new SSH connection after
-setup. For service updates, check the storage mount and active firewall
-before deployment.
+- **Host provisioning.** Follow Machine's `config/machines/homelab/README.md`.
+  Even a filtered `mc deploy homelab -m homelab` can enable Hyper-V and
+  start a new VM. Keep the data HDD detached during installation.
+  Verify the SSH fingerprint at the VM console before trusting the connection.
+- **Server setup.** Use `homelab setup` for Ubuntu prerequisites, storage,
+  firewall or shares. Confirm the intended filesystem UUID before assigning
+  storage. Keep console access until a fresh `homelab ssh` session works
+  after firewall changes.
+- **Service update.** Check storage and the active firewall, then use
+  `homelab deploy`. It updates all discovered Compose projects. If approval
+  covers only one service, don't run the full deployment.
 
-## Deploy and verify
+## Verify the outcome
 
-Run `homelab setup` only for approved server provisioning.
-Run `homelab deploy` only for an approved stack deployment. Check the
-reported Git revision against `git -C ~/homelab rev-parse HEAD` on Ubuntu.
-Checkout precedes service updates, so check `homelab status`
-even after a failed run. Compose may have updated individual containers.
-Check health, actual mounts and private routes. Verify server automatic startup,
-missing-storage protection and reboot recovery before claiming readiness.
-Get separate authorization for disruptive tests.
+- After setup or deploy, compare `git -C ~/homelab rev-parse HEAD` on Ubuntu
+  with the selected commit. Get separate approval for disruptive reboot
+  or missing-disk tests.
+- After a service update, check `homelab status` even on failure. Projects
+  update sequentially, so earlier ones may have changed. The command lists
+  containers. Verify running image IDs, mounts, health and private routes
+  separately before retrying or reporting success.
