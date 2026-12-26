@@ -12,6 +12,9 @@ from storage import app_state
 
 def compose_settings(media: Path) -> dict[str, str]:
     """Run media apps with the deploying user's UID, GID and server timezone."""
+    if sys.platform == "win32":
+        raise RuntimeError("This script runs on the Linux server. Use 'homelab deploy' instead.")
+
     timezone = subprocess.check_output(
         ["timedatectl", "show", "--property=Timezone", "--value"], text=True
     ).strip()

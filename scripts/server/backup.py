@@ -4,6 +4,7 @@
 import json
 import signal
 import subprocess
+import sys
 from pathlib import Path
 
 from storage import app_state, check_storage
@@ -15,6 +16,8 @@ from storage import app_state, check_storage
 
 def main() -> None:
     """Stop only running writers and always attempt to restart them."""
+    if sys.platform == "win32":
+        raise RuntimeError("This script runs on the Linux server. Use 'homelab backup' instead.")
 
     # Reject redirected or empty paths before interrupting services.
     root = check_storage().parent
