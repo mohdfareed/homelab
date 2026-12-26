@@ -18,14 +18,15 @@ of `mohdfareed/machine`. It must remain usable as a standalone server checkout.
 
 ## Boundaries to preserve
 
-- Keep physical machine choices in the parent manifest. Keep server scripts
-  independent of the host OS and `mc` imports. Deploy the exact pushed
-  homelab commit selected on Windows, even if the remote branch moves.
+- Keep VM provisioning and power changes opt-in through the host's machine
+  scripts. The module alone gives Windows and macOS clients the controls.
+  Keep server scripts independent of the host OS and `mc` imports. Deploy the
+  exact pushed commit selected by the deploying computer, even if the branch moves.
 - Verify the live filesystem UUID against the configured mount before creating
   storage directories. A missing HDD must leave management SSH usable without
   letting Docker or Samba write to the system disk. Preserve existing ownership,
   including the fixed container identity for Watchlist Sync.
-- Keep services private. Use one Tailscale gateway and the independent Windows
+- Keep services private. Use one Tailscale gateway and the independent VM
   management link. Never enable Funnel, publish container ports on the host
   or expose SSH or SMB to the LAN. Use `tag:homelab` for the gateway and
   Services. Add `tag:media` only to family-facing web Services.

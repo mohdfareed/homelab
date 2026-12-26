@@ -1,5 +1,7 @@
+# Reach the VM even when the gateway container is being replaced.
 Host homelab-server-local
+    ProxyJump homelab
     HostName 192.168.247.2
-    BindAddress 192.168.247.1
+    HostKeyAlias homelab-server
     User homelab
     PreferredAuthentications publickey

@@ -22,7 +22,7 @@ approval. Confirm the backup scope and acceptable downtime.
 
 1. Verify the storage UUID, free space and initialized Restic repository at
    `/srv/storage/Backups/Homelab`. Keep the recovery password separately.
-2. Record running writers. From Windows, `homelab backup` stops containers
+2. Record running writers. From Windows or macOS, `homelab backup` stops containers
    with overlapping writable bind mounts without prompting. Account for
    any non-container writers separately.
 3. Check `homelab status` even after failure. Verify the original writers

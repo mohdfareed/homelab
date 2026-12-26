@@ -15,7 +15,7 @@ for provisioning and `docker/README.md` for routes and secrets.
 **Wait for owner review of the changes and explicit deployment approval
 before SSH or any live action.** Publishing a commit needs its own authorization.
 
-## Choose the operation on Windows
+## Choose the operation
 
 Use `mc show home` to identify the active checkout. For setup and deploy,
 verify the selected homelab commit is available on GitHub. The launcher
@@ -23,17 +23,20 @@ refuses staged, modified or untracked files in `config/`, `docker/` or
 `scripts/server/`. Ubuntu also rejects ignored files in `~/homelab`.
 Preserve changes on both hosts.
 
+- **Management tools.** A filtered `mc deploy homelab` includes the shell
+  prerequisite and SSH override. It skips the machine's VM and power scripts.
 - **Host provisioning.** Follow Machine's `config/machines/homelab/README.md`.
-  Even a filtered `mc deploy homelab -m homelab` can enable Hyper-V and
-  start a new VM. Keep the data HDD detached during installation.
+  A full `mc deploy -m homelab` can enable Hyper-V and start a new VM.
+  Keep the data HDD detached during installation.
   Verify the SSH fingerprint at the VM console before trusting the connection.
-- **Server setup.** Use `homelab setup` for Ubuntu prerequisites, storage,
-  firewall or shares. Confirm the intended filesystem UUID before assigning
-  storage. Keep console access until a fresh `homelab ssh` session works
-  after firewall changes.
+- **Server setup.** On the VM host, verify `mc show id` returns `homelab`.
+  Run `homelab setup` for Ubuntu prerequisites, storage, firewall or shares.
+  Confirm the filesystem UUID before assigning storage. Keep console access
+  until a fresh `homelab ssh` session works after firewall changes.
 - **Service update.** Check storage and the active firewall, then use
-  `homelab deploy`. It updates all discovered Compose projects. If approval
-  covers only one service, don't run the full deployment.
+  `homelab deploy` on Windows or macOS. Keep remote clients on the VM host's
+  jump route so replacing the gateway cannot interrupt deployment. The command
+  updates every project. If approval covers one service, don't run it.
 
 ## Verify the outcome
 

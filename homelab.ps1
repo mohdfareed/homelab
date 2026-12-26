@@ -2,11 +2,14 @@
 
 <#
 .SYNOPSIS
-    Manage the Linux server over the private Hyper-V link.
+    Manage the Linux server from the VM host or a Windows or macOS client.
 .PARAMETER Action
     Use ssh for a shell, status for containers or storage for HDD usage.
-    Setup provisions Ubuntu and file shares. Deploy updates the Docker services.
-    Both use the pushed homelab commit. Backup can stop apps temporarily.
+    Setup provisions Ubuntu and file shares from the VM host. Deploy updates all
+    Docker services using the pushed homelab commit selected on this machine.
+    Backup can stop apps temporarily.
+.EXAMPLE
+    homelab deploy
 .EXAMPLE
     homelab status
 #>

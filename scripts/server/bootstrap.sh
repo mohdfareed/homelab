@@ -1,15 +1,34 @@
 #!/bin/sh
-# Windows sends this committed launcher over the private SSH connection.
+# The deploying computer sends this committed launcher over the private SSH connection.
 set -eu
 action=${1:?Missing homelab command}
 revision=${2:?Missing homelab commit}
 
-# Serialize checkout and provisioning, including the very first deployment.
-exec 9>"$HOME/.homelab-deploy.lock"
-flock -n 9 || { echo 'Homelab setup or deployment is already running.' >&2; exit 1; }
+# =============================================================================
+# MARK: Verify the setup connection
+# =============================================================================
 
-# A fresh installation can accept SSH before first-boot provisioning finishes.
 if [ "$action" = setup ]; then
+    # The installer, SSH alias and Samba shares use the same Ubuntu login.
+    # shellcheck source=/dev/null
+    . /etc/os-release
+    if [ "$ID" != ubuntu ] || [ "$(id -un)" != homelab ]; then
+        echo 'Use homelab setup with the homelab login on Ubuntu Server.' >&2
+        exit 1
+    fi
+
+    # The firewall must keep this SSH connection reachable after setup.
+    case "${SSH_CONNECTION:-}" in
+        "192.168.247.1 "*" 192.168.247.2 22") ;;
+        *) echo 'Run setup over the private VM management link.' >&2; exit 1 ;;
+    esac
+    addresses=$(ip -o -4 address show dev management)
+    printf '%s\n' "$addresses" | grep -Eq ' inet 192\.168\.247\.2/30( |$)' || {
+        echo 'Expected 192.168.247.2/30 on the management adapter.' >&2
+        exit 1
+    }
+
+    # A fresh installation can accept SSH before first-boot provisioning finishes.
     cloud-init status --wait >/dev/null || {
         echo 'Check first-boot provisioning with cloud-init status --long.' >&2
         exit 1
@@ -19,6 +38,10 @@ fi
 # =============================================================================
 # MARK: Update the dedicated server checkout
 # =============================================================================
+
+# Serialize checkout and provisioning, including the very first deployment.
+exec 9>"$HOME/.homelab-deploy.lock"
+flock -n 9 || { echo 'Homelab setup or deployment is already running.' >&2; exit 1; }
 
 repository=https://github.com/mohdfareed/homelab.git
 checkout="$HOME/homelab"
@@ -57,13 +80,13 @@ case "$action" in
         sh scripts/server/init_docker.sh
         sh scripts/server/init_firewall.sh
         sh scripts/server/init_samba.sh
-        echo 'Server ready. Run homelab deploy from Windows.'
+        echo 'Server ready. Run homelab deploy.'
         ;;
     deploy)
         # A new SSH session picks up Docker group membership from setup.
         if ! systemctl is-active --quiet homelab-firewall.service ||
             ! docker network inspect homelab >/dev/null 2>&1; then
-            echo 'Check the firewall and Docker. Run homelab setup before deploying.' >&2
+            echo 'Check the firewall and Docker. Run homelab setup on the VM host.' >&2
             exit 1
         fi
         python3 -B scripts/server/deploy.py

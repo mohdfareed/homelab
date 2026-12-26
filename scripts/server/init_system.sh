@@ -1,14 +1,6 @@
 #!/bin/sh
 set -eu
 
-# The SSH alias, installer and both Samba shares use this same Ubuntu login.
-# shellcheck source=/dev/null
-. /etc/os-release
-if [ "$ID" != ubuntu ] || [ "$(id -un)" != homelab ] || [ -z "${SSH_CONNECTION:-}" ]; then
-    echo 'Use homelab setup with the homelab login on Ubuntu Server.' >&2
-    exit 1
-fi
-
 # Compose reads the server timezone after provisioning.
 timezone=${1:?Missing host timezone}
 current=$(timedatectl show --property=Timezone --value)

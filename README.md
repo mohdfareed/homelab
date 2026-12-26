@@ -1,14 +1,26 @@
 # Homelab
 
+Select the `homelab` module on any Windows or macOS machine that needs
+the PowerShell command and SSH access. Only the
+[host machine](https://github.com/mohdfareed/machine/tree/main/config/machines/homelab)
+supplies the VM and power scripts and a direct SSH route to Ubuntu.
+
+| Command                | Run on         | Effect                                                        |
+| ---------------------- | -------------- | ------------------------------------------------------------- |
+| `mc deploy homelab`    | Host or client | Install the command, SSH settings and shell prerequisites     |
+| `mc deploy -m homelab` | Windows host   | Apply the full host setup, including VM and power settings    |
+| `homelab setup`        | VM host        | Configure Ubuntu, storage, firewall and shares                |
+| `homelab deploy`       | Host or client | Update all Docker services on Ubuntu                          |
+
 For new installations, use the [latest Ubuntu Server LTS](https://ubuntu.com/download/server).
 Use the sudo-capable `homelab` SSH login over the private management link. Complete
 [secrets and routing setup](docker/README.md) before the first deployment.
 
-## Windows
+## Windows host
 
 ### Server VM
 
-1. If setup enabled Hyper-V, reboot and repeat your machine deployment.
+1. Run `mc deploy -m homelab`. If it enabled Hyper-V, reboot and repeat the command.
    With Hyper-V running, deployment creates `C:\VMs`, downloads the latest
    Ubuntu Server LTS ISO for the host (amd64 or arm64), verifies its SHA256
    checksum and starts the VM.
@@ -44,8 +56,8 @@ to the Ubuntu adapter named `management` and enables key-only SSH.
    `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`.
 2. In a fresh Windows PowerShell 7 session, run `homelab ssh`. Accept the
    host key only if the SHA256 fingerprint matches the console.
-3. Exit the SSH session. The [local alias](ssh/homelab-server-local) works
-   independently of Docker and Tailscale.
+3. Exit the SSH session. On the host, `homelab-server-local` connects
+   directly to Ubuntu even when Docker or Tailscale is down.
 
 ### Storage HDD
 
@@ -71,7 +83,8 @@ open the VM's settings and attach the physical disk to its SCSI controller. **Ne
 1. Review [smb.conf](config/smb.conf) and the [gateway network](docker/README.md).
    Push the selected **homelab** commit to GitHub so the VM can fetch it.
    You can use a feature branch.
-2. Run `homelab setup` from Windows. Have these ready.
+2. Run `homelab setup` on the VM host with the `homelab` machine selected.
+   Have these ready.
    - The Ubuntu sudo password.
    - The storage **filesystem UUID** from the disk list shown at the prompt.
      Setup saves it in `/etc/fstab` with `nofail`.
@@ -80,7 +93,7 @@ open the VM's settings and attach the physical disk to its SCSI controller. **Ne
 3. Test a new `homelab ssh` connection after the firewall is installed.
 
 Run setup again for changes to storage, firewall rules, Samba or the server
-timezone. To override the Windows timezone, set `MC_HOMELAB_TIMEZONE` to
+timezone. To override the host timezone, set `MC_HOMELAB_TIMEZONE` to
 an IANA name such as `America/New_York` before setup.
 
 - Check `cloud-init status --long` if first-boot provisioning fails.
@@ -88,9 +101,29 @@ an IANA name such as `America/New_York` before setup.
   [root-level access](https://docs.docker.com/engine/install/linux-postinstall/).
 - Changes to `config/cloud-init/` apply when creating a VM.
 
+### Manage from another Windows PC or Mac
+
+The [client SSH configuration](ssh/homelab-server-local) uses `homelab` as
+a jump host to reach Ubuntu over the private link. The client authenticates
+to both hosts. No Windows desktop session or running gateway container is needed.
+
+1. Connect to Tailscale. In PowerShell 7, run `mc deploy homelab` on the
+   selected client. For example, use `mc deploy homelab -m macbook` on the MacBook.
+2. If the Windows host login differs from your client login, set it in
+   `~/.ssh/config.d/homelab`, replacing `WINDOWS_USER`.
+
+   ```sshconfig
+   Host homelab
+       User WINDOWS_USER
+   ```
+
+3. Run `homelab status`. Verify the Windows and Ubuntu host fingerprints
+   against their consoles on first connection. The client needs an authorized
+   SSH key for each host.
+
 ### Deploy
 
-1. Run `homelab deploy` from Windows after setup and for service updates.
+1. Run `homelab deploy` from the host or a configured client.
    It checks storage and each project's secrets before starting containers.
    - Enter the 1Password service-account token on first use. If validation
      fails, you can retry with another token or keep the saved one.
@@ -98,9 +131,13 @@ an IANA name such as `America/New_York` before setup.
 2. Run `homelab status`. Check that Tailscale lists `homelab-server` as an
    approved host for each Service.
 
-Keep the server checkout at `~/homelab/` clean. Both commands check out the
-commit selected on Windows before updating the server. If a deployment fails,
-run `homelab status` to see which containers are running before retrying.
+Deploy pulls published images and rebuilds local images for every project.
+It uses the pushed homelab commit checked out on the computer running
+`homelab deploy`. Use `mc sync` there first if you need newer configuration
+from Machine. Keep `~/homelab/` on Ubuntu clean.
+
+If deployment fails, run `homelab status` before retrying. Earlier projects
+may already have updated.
 
 ## File shares
 

@@ -33,7 +33,7 @@ flowchart TD
 
 ## Kickstart
 
-1. Run `homelab deploy` in PowerShell on Windows.
+1. Run `homelab deploy` in PowerShell on the host or a configured client.
 2. For a new server, open [Plex Claim](https://www.plex.tv/claim) **when
    prompted** and paste the short-lived token into the hidden prompt.
    If the token expires, run `homelab deploy` again with a new token.

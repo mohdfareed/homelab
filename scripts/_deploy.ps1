@@ -7,7 +7,12 @@ $PSNativeCommandUseErrorActionPreference = $true
 # MARK: Select the homelab revision
 # =============================================================================
 
-# Deploy the commit checked out on Windows, even if the remote branch advances.
+# The saved machine selection can be newer than this shell's MC_ID.
+if ($Action -eq 'setup' -and (mc show id) -ne 'homelab') {
+    throw 'Run homelab setup on the VM host.'
+}
+
+# Deploy the local homelab commit, even if the remote branch advances.
 $module = Split-Path $PSScriptRoot
 if (!(Test-Path -LiteralPath (Join-Path $module '.git'))) {
     throw 'Missing homelab submodule. Run mc sync first.'

@@ -41,7 +41,7 @@ TS_DOCKER_AUTHKEY="op://<vault-id>/<item-id>/<field-id>"
   uses `172.30.247.2`. Dynamic addresses start in the upper half of the subnet.
   Setup stops if an existing `homelab` network has different settings.
 - The [firewall rules](../config/homelab.nft) allow SMB and SSH from
-  the gateway and SSH from Windows on `management`.
+  the gateway and SSH from the VM host on `management`.
 - The gateway [checks Service advertisements](gateway/start.sh) once on
   startup to work around [Tailscale issue 21455](https://github.com/tailscale/tailscale/issues/21455).
   If a Service is unavailable after reboot, check `docker logs homelab-gateway`.
@@ -53,11 +53,11 @@ TS_DOCKER_AUTHKEY="op://<vault-id>/<item-id>/<field-id>"
 - Verify SSH and SMB are unreachable from the LAN.
 - Use OpenSSH keys and the separate SMB password for `homelab`. Tailscale SSH rules do
   not authenticate forwarded TCP connections.
-- Use `homelab ssh` from Windows even while the gateway is down.
+- Use `homelab ssh` from the host or a configured machine even while the gateway is down.
 
 ## Deploy
 
-After `homelab setup`, run `homelab deploy` from PowerShell on Windows.
+After `homelab setup`, run `homelab deploy` from PowerShell on Windows or macOS.
 Enter the 1Password service-account token when prompted. The server checks
 each project's access before saving the token with owner-only permissions in
 `~/.config/machine/credentials/1password-token`. If a check fails, decline

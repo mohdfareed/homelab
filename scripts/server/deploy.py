@@ -18,7 +18,7 @@ def main() -> None:
 
     # Compose records the checkout as its working directory.
     if Path.cwd() != Path.home().resolve() / "homelab":
-        raise RuntimeError("Run homelab deploy from the host")
+        raise RuntimeError("Run 'homelab deploy' from the VM host or a configured client")
 
     projects = {
         file.parent: _op_command(file.parent)

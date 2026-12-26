@@ -32,7 +32,7 @@ autoinstall:
     allow-pw: false
     authorized-keys: __PUBLIC_KEYS__
 
-  # Git must be available for the first setup from Windows.
+  # The first setup uses Git to fetch the selected homelab commit.
   packages:
     - ca-certificates
     - git

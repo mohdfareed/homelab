@@ -5,7 +5,7 @@ table inet homelab {
     chain input {
         type filter hook input priority -10; policy accept;
 
-        # Windows manages the VM directly. Remote clients use the Tailscale gateway.
+        # The VM host has direct SSH access. The gateway forwards SSH and SMB.
         iifname "management" ip saddr 192.168.247.1 ip daddr 192.168.247.2 tcp dport 22 accept
         iifname "br-homelab" ip saddr 172.30.247.2 tcp dport { 22, 445 } accept
 
