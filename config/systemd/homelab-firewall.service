@@ -1,0 +1,16 @@
+[Unit]
+Description=Restrict homelab SSH and file sharing to private links
+DefaultDependencies=no
+Wants=network-pre.target
+After=local-fs.target nftables.service
+Before=network-pre.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/nft -f /etc/homelab.nft
+ExecReload=/usr/sbin/nft -f /etc/homelab.nft
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

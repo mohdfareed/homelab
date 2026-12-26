@@ -1,0 +1,65 @@
+#cloud-config
+autoinstall:
+  version: 1
+  interactive-sections:
+    - storage
+    - identity
+
+  # Prefill the console form. Only the installer receives the real password.
+  identity:
+    hostname: homelab-server
+    username: homelab
+    password: "!"
+
+  # Match the two adapters even if the kernel enumerates them in reverse.
+  network:
+    version: 2
+    ethernets:
+      internet:
+        match:
+          macaddress: "__INTERNET_MAC__"
+        dhcp4: true
+      management:
+        match:
+          macaddress: "__MANAGEMENT_MAC__"
+        set-name: management
+        addresses: [192.168.247.2/30]
+        accept-ra: false
+        link-local: []
+
+  ssh:
+    install-server: true
+    allow-pw: false
+    authorized-keys: __PUBLIC_KEYS__
+
+  # Git must be available for the first deployment from Windows.
+  packages:
+    - ca-certificates
+    - git
+
+  # Configure the installed system on first boot. Docker and Samba wait for
+  # deployment so the storage and firewall guards precede their first start.
+  user-data:
+    groups:
+      - docker
+
+    # Trust the vendor key only for the matching stable CLI repository.
+    write_files:
+      - path: /etc/apt/keyrings/homelab-1password.asc
+        permissions: '0644'
+        source:
+          uri: https://downloads.1password.com/linux/keys/1password.asc
+
+    apt:
+      preserve_sources_list: true
+      sources:
+        homelab-1password.list:
+          append: false
+          source: >-
+            deb [arch=__ARCH__ signed-by=/etc/apt/keyrings/homelab-1password.asc]
+            https://downloads.1password.com/linux/debian/__ARCH__ stable main
+
+    packages:
+      - 1password-cli
+      - nftables
+      - restic

@@ -1,5 +1,9 @@
 {
+  "TCP": {"22": {"TCPForward": "host.docker.internal:22"}},
   "Services": {
+    "svc:files": {
+      "TCP": {"445": {"TCPForward": "host.docker.internal:445"}}
+    },
     "svc:plex": {
       "TCP": {"443": {"HTTPS": true}},
       "Web": {

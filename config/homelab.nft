@@ -1,0 +1,15 @@
+# Replace only this table in one transaction. Docker owns its forwarding rules.
+add table inet homelab
+delete table inet homelab
+table inet homelab {
+    chain input {
+        type filter hook input priority -10; policy accept;
+
+        # Windows manages the VM directly. Remote clients use the Tailscale gateway.
+        iifname "management" ip saddr 192.168.247.1 ip daddr 192.168.247.2 tcp dport 22 accept
+        iifname "br-homelab" ip saddr 172.30.247.2 tcp dport { 22, 445 } accept
+
+        tcp dport { 22, 139, 445 } drop
+        udp dport { 137, 138 } drop
+    }
+}

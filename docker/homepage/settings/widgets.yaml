@@ -9,16 +9,12 @@
       timeStyle: long
 
 - resources:
-    label: System
+    label: Server
     cpu: true
     memory: true
     uptime: true
-    # Internal HD
-    disk: /config-source
+    disk: /
 
 - resources:
-    label: External HD
-    disk: /Volumes/External HD
-- resources:
-    label: Time Machine
-    disk: /Volumes/Time Machine
+    label: Mass Storage
+    disk: /storage

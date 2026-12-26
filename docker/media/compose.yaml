@@ -4,11 +4,11 @@ name: homelab-media
 
 x-app-env: &app-env
   TZ: ${MC_HOMELAB_TIMEZONE:?}
-  PUID: "${PUID:-501}"
-  PGID: "${PGID:-20}"
+  PUID: "${PUID:?}"
+  PGID: "${PGID:?}"
   # plex only
-  PLEX_UID: "${PUID:-501}"
-  PLEX_GID: "${PGID:-20}"
+  PLEX_UID: "${PUID:?}"
+  PLEX_GID: "${PGID:?}"
 
 x-media-volume: &media-volume
   type: bind

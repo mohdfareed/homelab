@@ -33,19 +33,11 @@ flowchart TD
 
 ## Kickstart
 
-Use this order on a fresh install; existing app state keeps its setup.
-
-1. Make sure the media storage is mounted and Tailscale Services are configured.
-2. Get a token from <https://www.plex.tv/claim>, set `PLEX_CLAIM` in the
-   current process, then deploy the stack on the homelab:
-
-   ```powershell
-   $env:PLEX_CLAIM = 'claim-...'
-   mc deploy -m homelab
-   ```
-
-3. Approve the gateway's Service advertisements in Tailscale Admin if they are
-   not auto-approved.
+1. Run `homelab deploy` on the host.
+2. For a new server, open [Plex Claim](https://www.plex.tv/claim) **when
+   prompted** and paste the short-lived token into the hidden prompt.
+   Servers already signed in skip this step. If a token expires, run
+   `homelab deploy` again and use a new one.
 
 ## Services Setup
 
@@ -65,10 +57,6 @@ Create the admin account, then configure:
 - Usenet indexer (`api.nzbgeek.info`) to Weaver.
 - OpenSubtitles: wanted languages.
   - Enable timing correction and set thresholds to 100% with 180s max offset.
-  - Ensure Docker is using gRPC FUSE.
-  - **NOTE:** This is due to a delay in the default engine of ~100-150 ms
-    in file metadata causing subtitle time correction in Scryer to fail to
-    find the subtitles on the server.
 - Set `Import Behavior` of all catalogs to `Move`.
 - In **Integrations → Media Servers**, set the Plex base URL to `http://plex:32400`
   on the shared `homelab` network.
@@ -90,8 +78,7 @@ Create the admin account, then configure:
 
 - Add the same library folders as Scryer, scan, and connect
   [Infuse](https://firecore.com/infuse).
-- Plan for direct play or software transcoding: Docker's Linux VM does not provide
-  macOS VideoToolbox hardware transcoding.
+- Use direct play or software transcoding. The Ubuntu VM has no physical GPU.
 
 ### watchlist-sync
 

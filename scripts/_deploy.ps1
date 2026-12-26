@@ -1,0 +1,51 @@
+#!/usr/bin/env pwsh
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+
+# =============================================================================
+# MARK: Select the homelab revision
+# =============================================================================
+
+# Deploy the commit checked out on Windows, even if the remote branch advances.
+$module = Split-Path $PSScriptRoot
+if (!(Test-Path -LiteralPath (Join-Path $module '.git'))) {
+    throw 'Missing homelab submodule. Run mc sync first.'
+}
+
+# Refuse to silently omit staged, modified or untracked server files.
+if (git -C $module status --porcelain --untracked-files=all -- config docker scripts/server) {
+    throw 'Commit and push server changes or set them aside before deploying.'
+}
+
+$revision = git -C $module rev-parse --verify HEAD
+if ($revision -notmatch '^[0-9a-f]{40}$') { throw 'Invalid homelab revision.' }
+
+# Ubuntu expects an IANA name, including the region's daylight saving rules.
+$timezone = $env:MC_HOMELAB_TIMEZONE
+if (!$timezone) {
+    $local = [TimeZoneInfo]::Local
+    $timezone = $local.Id
+    if (!$local.HasIanaId -and ![TimeZoneInfo]::TryConvertWindowsIdToIanaId($local.Id, [ref]$timezone)) {
+        throw 'Set MC_HOMELAB_TIMEZONE to an IANA timezone such as America/New_York.'
+    }
+}
+
+# SSH passes the argument through the server's login shell.
+if ($timezone -cnotmatch '\A[A-Za-z][A-Za-z0-9_+-]*(/[A-Za-z0-9_+-]+)*\z') {
+    throw 'Invalid timezone name. Use an IANA name such as America/New_York.'
+}
+
+# =============================================================================
+# MARK: Deploy the selected revision
+# =============================================================================
+
+# Read the launcher from the same revision. Send it as the remote command so
+# the terminal remains available for sudo and first-run password prompts.
+$launcher = git -C $module show "${revision}:scripts/server/bootstrap.sh"
+$command = @(
+    "set -- $revision $timezone"
+    $launcher
+) -join "`n"
+
+Write-Host "Deploying homelab $revision"
+ssh -t homelab-server-local $command

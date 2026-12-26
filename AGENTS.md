@@ -1,7 +1,8 @@
 # Homelab
 
-This public repository is also the `config/machines/homelab` submodule of
-`mohdfareed/machine`. Keep host-specific deployment here.
+This public repository is also the `config/modules/homelab` submodule of
+`mohdfareed/machine`. Keep reusable host provisioning, including the VM and
+management link, here. Physical machine preferences belong in the parent manifest.
 
 ## Approval and preservation
 
@@ -14,25 +15,35 @@ This public repository is also the `config/machines/homelab` submodule of
 - For deployment read `.agents/skills/homelab-deployment/SKILL.md`. For backup
   or volume cleanup read `.agents/skills/homelab-backup/SKILL.md`. Pruning needs
   explicit approval for the unused volumes and verified backups.
-- Follow `README.md` for storage and macOS Sharing and `docker/README.md` for
+- Follow `README.md` for Linux server storage and `docker/README.md` for
   project setup. Preserve owner-written commands, tables and diagrams. Keep
   reminders in the relevant notes. Use temporary checks for machine configuration
   and scripts. Permanent tests belong to the parent application's business logic.
 
+## Script readability
+
+- Preserve section markers, parameter help and comments that explain decisions.
+  Keep long argument lists easy to scan. Judge simplifications by the logic
+  and maintenance they remove, never by the number of lines saved.
+
 ## Storage and Compose
 
-- The M1 runs services and stores databases and state locally. The PC supplies
-  bulk media over SMB and keeps Docker for experiments. Both hosts stay awake.
+- Keep server scripts independent of the host OS and Machine imports.
+  Put Linux commands in `scripts/server/` and server settings in `config/`,
+  including `config/systemd/` for units and `config/cloud-init/` for the installer.
+  Use platform-specific top-level scripts for shared host settings such as AC sleep.
   Use Usenet through Weaver only for media acquisition.
-- Keep storage paths and service choices in configuration. Verify the real mount
-  and required directories before startup. The launcher creates only the state
-  root. Compose owns per-app bind directories. Avoid automatic transfers,
-  storage controllers and parallel service trees.
+- Fetch the exact pushed homelab commit selected on Windows. Preserve local
+  changes on both sides. Never reset or clean the server checkout during deploy.
+- Keep storage paths and service choices in configuration. Verify the mount
+  before creating directories. Server initialization owns the mount, media
+  layout, share permissions and fixed-UID watchlist state. Leave other app
+  directories to Compose. Never format disks or recursively change ownership.
 - Discover visible immediate `docker/` children with `compose.yaml`. Run each
   project from its own directory on the shared external `homelab` network.
   Keep service names out of launcher code. Use `${VAR:?}` for required values.
   Put extension anchors first and named volumes last. Preserve section ordering.
-- Use a separate `op run` per project with the 1Password CLI beta, ordered
+- Use a separate `op run` per project with the 1Password CLI 2.41.0 or newer, ordered
   `env.txt` IDs and optional reference-only `secrets.env`. Prefer vault, item
   and field IDs. Keep the service-account token local and out of Compose.
   Never load another project's values, use desktop sign-in, or expose secrets
