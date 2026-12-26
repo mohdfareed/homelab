@@ -1,16 +1,20 @@
 #!/bin/sh
 # Windows sends this committed launcher over the private SSH connection.
 set -eu
-revision=${1:?Missing homelab commit}
-timezone=${2:?Missing host timezone}
+action=${1:?Missing homelab command}
+revision=${2:?Missing homelab commit}
 
 # Serialize checkout and provisioning, including the very first deployment.
 exec 9>"$HOME/.homelab-deploy.lock"
-flock -n 9 || { echo 'A homelab deployment is already running.' >&2; exit 1; }
-cloud-init status --wait >/dev/null || {
-    echo 'Check first-boot provisioning with cloud-init status --long.' >&2
-    exit 1
-}
+flock -n 9 || { echo 'Homelab setup or deployment is already running.' >&2; exit 1; }
+
+# A fresh installation can accept SSH before first-boot provisioning finishes.
+if [ "$action" = setup ]; then
+    cloud-init status --wait >/dev/null || {
+        echo 'Check first-boot provisioning with cloud-init status --long.' >&2
+        exit 1
+    }
+fi
 
 # =============================================================================
 # MARK: Update the dedicated server checkout
@@ -43,14 +47,26 @@ fi
 git checkout --detach --no-overwrite-ignore "$revision"
 
 # =============================================================================
-# MARK: Provision the server
+# MARK: Run the requested command
 # =============================================================================
 
-sh scripts/server/init_system.sh "$timezone"
-
-# Apply new group membership without requiring a second SSH login.
-groups=$(id -nG)
-case " $groups " in
-    *" docker "*) python3 -B scripts/server/deploy.py ;;
-    *) sudo -u "$(id -un)" --preserve-env=SSH_CONNECTION python3 -B scripts/server/deploy.py ;;
+case "$action" in
+    setup)
+        sh scripts/server/init_system.sh "${3:?Missing host timezone}"
+        sh scripts/server/init_storage.sh
+        sh scripts/server/init_docker.sh
+        sh scripts/server/init_firewall.sh
+        sh scripts/server/init_samba.sh
+        echo 'Server ready. Run homelab deploy from Windows.'
+        ;;
+    deploy)
+        # A new SSH session picks up Docker group membership from setup.
+        if ! systemctl is-active --quiet homelab-firewall.service ||
+            ! docker network inspect homelab >/dev/null 2>&1; then
+            echo 'Check the firewall and Docker. Run homelab setup before deploying.' >&2
+            exit 1
+        fi
+        python3 -B scripts/server/deploy.py
+        ;;
+    *) echo 'Expected setup or deploy.' >&2; exit 1 ;;
 esac

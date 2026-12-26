@@ -2,8 +2,6 @@
 
 ## Launcher and secrets
 
-Before running `homelab deploy`, set up the server credentials and gateway.
-
 Create a [service account](https://github.com/mohdfareed/machine/blob/main/config/modules/onepass/README.md)
 with read access to the Environments listed in each project's `env.txt`
 and the vaults referenced by [gateway](gateway/secrets.env) and
@@ -23,8 +21,8 @@ Later entries take precedence. Use `secrets.env` for vault references only.
 3. Set `TAILNET_NAME` to the tailnet name without `.ts.net`. Use
    `__TAILNET_NAME__` in [route hostnames](gateway/tailscale-serve.json).
 
-Keep Windows signed in as `homelab`. Only the gateway joins Tailscale,
-registering as `homelab-server`.
+Use `homelab` for the Windows device in Tailscale. The VM's gateway
+registers as `homelab-server`.
 
 ```env
 # secrets.env (references, never secret values)
@@ -43,8 +41,7 @@ TS_DOCKER_AUTHKEY="op://<vault-id>/<item-id>/<field-id>"
   uses `172.30.247.2`. Dynamic addresses start in the upper half of the subnet.
   Setup stops if an existing `homelab` network has different settings.
 - The [firewall rules](../config/homelab.nft) allow SMB and SSH from
-  the gateway and SSH from Windows on `management`. The firewall service loads
-  only this table before Samba starts. Other firewall rules can still block access.
+  the gateway and SSH from Windows on `management`.
 - The gateway [checks Service advertisements](gateway/start.sh) once on
   startup to work around [Tailscale issue 21455](https://github.com/tailscale/tailscale/issues/21455).
   If a Service is unavailable after reboot, check `docker logs homelab-gateway`.
@@ -54,18 +51,18 @@ TS_DOCKER_AUTHKEY="op://<vault-id>/<item-id>/<field-id>"
 - Use `ssh homelab-server` for Ubuntu OpenSSH. Port 22 belongs to the gateway
   device directly. Do not reserve a separate SSH Service.
 - Verify SSH and SMB are unreachable from the LAN.
-- Use OpenSSH keys and separate Samba credentials. Tailscale SSH rules do
+- Use OpenSSH keys and the separate SMB password for `homelab`. Tailscale SSH rules do
   not authenticate forwarded TCP connections.
 - Use `homelab ssh` from Windows even while the gateway is down.
 
 ## Deploy
 
-Run `homelab deploy` from PowerShell on Windows. Enter the token when prompted.
-The server checks all projects before saving it with owner-only access in
+After `homelab setup`, run `homelab deploy` from PowerShell on Windows.
+Enter the 1Password service-account token when prompted. The server checks
+each project's access before saving the token with owner-only permissions in
 `~/.config/machine/credentials/1password-token`. If a check fails, decline
 replacement to keep the saved token.
 
-Each project with a `compose.yaml` uses the shared `homelab` Docker network.
 Deployment pulls the latest images and refreshes base images for local builds.
 A failed pull stops deployment.
 
@@ -74,6 +71,6 @@ A failed pull stops deployment.
 Define the app, storage mounts, and `homepage.*` dashboard labels in its Compose
 file. For a new project, add a subdirectory with `compose.yaml` and `env.txt`
 (which may be empty), and join its default network to the external `homelab`
-network. Add `secrets.env` only when using vault references. For a user-facing app, add its
-route in `gateway/tailscale-serve.json` and matching Service in Tailscale Admin.
+network. Add `secrets.env` only when using vault references. For a user-facing
+app, add its route in `gateway/tailscale-serve.json` and matching Service in Tailscale Admin.
 Recreate the gateway after editing routes with `homelab deploy`.

@@ -17,11 +17,14 @@ management link, here. Physical machine preferences belong in the parent manifes
   explicit approval for the unused volumes and verified backups.
 - Follow `README.md` for Linux server storage and `docker/README.md` for
   project setup. Preserve owner-written commands, tables and diagrams. Keep
-  reminders in the relevant notes. Use temporary checks for machine configuration
+  migration steps out of permanent guides. Use temporary checks for machine configuration
   and scripts. Permanent tests belong to the parent application's business logic.
 
 ## Script readability
 
+- Read changed help and docstrings against the whole command or function.
+  Describe its purpose, inputs and effects. Explain unusual branches locally.
+  Check examples against the launcher, including which host runs each step.
 - Preserve section markers, parameter help and comments that explain decisions.
   Keep long argument lists easy to scan. Judge simplifications by the logic
   and maintenance they remove, never by the number of lines saved.
@@ -46,8 +49,8 @@ management link, here. Physical machine preferences belong in the parent manifes
 - Use a separate `op run` per project with the 1Password CLI 2.41.0 or newer, ordered
   `env.txt` IDs and optional reference-only `secrets.env`. Prefer vault, item
   and field IDs. Keep the service-account token local and out of Compose.
-  Never load another project's values, use desktop sign-in, or expose secrets
-  to the general deployment environment.
+  On the server, use service-account authentication exclusively. Never load
+  another project's values or expose secrets to the general deployment environment.
 - Preflight every project's references with a no-op child before runtime changes.
   Missing or rejected tokens may prompt privately in an interactive terminal.
   Preserve the saved token on decline or empty input. Recheck all projects
@@ -57,7 +60,7 @@ management link, here. Physical machine preferences belong in the parent manifes
 ## Routing and access
 
 - Use one Tailscale Services gateway with the official `tailscale/tailscale:latest`
-  image and central static JSON routes. Derive the tailnet DNS name from config.
+  image and central static JSON routes. Set the tailnet DNS suffix from `TAILNET_NAME`.
 - Use `tag:homelab` for the gateway and all Services. Add `tag:media` only for
   family-accessible Services. Base access and auto-approval on these tags.
 - Keep gateway, media and Homepage in separate projects. Use `dashboard` as

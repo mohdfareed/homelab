@@ -80,10 +80,10 @@ contents=$(sudo ls -A "$root/.capacity")
 
 _directory "$root/Backups" 0755 root root
 _directory "$root/Backups/Homelab" 0755 root root
-_directory "$root/Backups/TimeMachine" 0755 root root
 
-# The deploying user creates the library folders under Media in check_storage.
+# Create the media layout as the Ubuntu login, never as root.
 _directory "$root/Media" 0755 "$uid" "$gid"
+python3 scripts/server/storage.py --prepare
 
 # watchlist-sync uses a fixed container identity instead of the login UID.
 _directory "$HOME/.homelab" 0700 "$uid" "$gid"

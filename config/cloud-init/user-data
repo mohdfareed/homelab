@@ -32,13 +32,13 @@ autoinstall:
     allow-pw: false
     authorized-keys: __PUBLIC_KEYS__
 
-  # Git must be available for the first deployment from Windows.
+  # Git must be available for the first setup from Windows.
   packages:
     - ca-certificates
     - git
 
   # Configure the installed system on first boot. Docker and Samba wait for
-  # deployment so the storage and firewall guards precede their first start.
+  # setup so their storage and firewall dependencies are in place.
   user-data:
     groups:
       - docker

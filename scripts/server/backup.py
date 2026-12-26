@@ -15,7 +15,7 @@ from storage import app_state, check_storage
 
 
 def main() -> None:
-    """Stop only running writers and always attempt to restart them."""
+    """Back up app state with Restic, restart stopped writers and check the repository."""
     if sys.platform == "win32":
         raise RuntimeError("This script runs on the Linux server. Use 'homelab backup' instead.")
 
@@ -28,7 +28,7 @@ def main() -> None:
     if state.resolve() != state or not state.is_dir() or not any(state.iterdir()):
         raise RuntimeError("Missing or empty app state")
 
-    # Check repository access and available space while the apps are still running.
+    # Check repository access and display free space before interrupting writers.
     restic = ["sudo", "-n", "restic", "-r", str(repo), "--password-file", "/root/restic-password"]
     subprocess.run(["sudo", "-v"], check=True)
     subprocess.run([*restic, "snapshots", "--latest", "1"], check=True)

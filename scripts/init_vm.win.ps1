@@ -2,17 +2,14 @@
 
 <#
 .SYNOPSIS
-    Create the Ubuntu VM or update its startup policy.
+    Create the Ubuntu VM or configure its power and checkpoint policies.
 .DESCRIPTION
-    New VMs use the latest Ubuntu Server LTS installer. An interrupted setup
-    can resume from the offline installer VM. An installed server receives
-    only startup and shutdown policy updates.
+    New VMs use a verified Ubuntu Server LTS installer. Existing servers
+    start and shut down with Windows and have automatic checkpoints disabled.
 
     Use -WhatIf to check local inputs without elevation, downloads or VM changes.
 .PARAMETER Directory
     Directory for a new VM. Defaults to HOMELAB_VM_DIR or C:\VMs.
-.PARAMETER UbuntuIso
-    Trusted local installer. Set HOMELAB_UBUNTU_ISO to skip the download.
 .PARAMETER Architecture
     Override native installer selection with HOMELAB_UBUNTU_ARCH (amd64 or arm64).
 .PARAMETER Admin
@@ -21,7 +18,6 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [string]$Directory = $env:HOMELAB_VM_DIR,
-    [string]$UbuntuIso = $env:HOMELAB_UBUNTU_ISO,
     [ValidateSet('', 'amd64', 'arm64')][string]$Architecture = $env:HOMELAB_UBUNTU_ARCH,
     [switch]$Admin
 )
@@ -32,7 +28,7 @@ $name = 'homelab-server'
 # MARK: Check Hyper-V access
 # =============================================================================
 
-# A standalone homelab deploy can run before Docker Desktop has enabled Hyper-V.
+# The server VM requires Hyper-V even on hosts without Docker Desktop.
 if (!$Admin -and !$WhatIfPreference) {
     & "$env:MC_SCRIPTS/enable_features.ps1" -Features 'Microsoft-Hyper-V-All' -All
 }
@@ -48,7 +44,6 @@ if ($service.Status -ne 'Running') {
 if (!$Admin -and !$WhatIfPreference) {
     $options = @()
     if ($Directory) { $options += @('-Directory', $Directory) }
-    if ($UbuntuIso) { $options += @('-UbuntuIso', $UbuntuIso) }
     if ($Architecture) { $options += @('-Architecture', $Architecture) }
 
     & "$env:MC_SCRIPTS/elevate.ps1" -Script $PSCommandPath `
@@ -91,15 +86,12 @@ $root = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath(
 $disk = Join-Path $root "$name.vhdx"
 $seed = Join-Path $root "$name-cidata.iso"
 
-# Resume only an offline installer VM with the expected single system disk.
+# Never start a partially configured VM or overwrite an existing disk.
 $pending = "$name-setup"
-$vm = $machines | Where-Object Name -eq $pending
-if ($vm) {
-    $drives = @(Get-VMHardDiskDrive -VM $vm)
-    if ($vm.State -ne 'Off' -or $drives.Count -ne 1 -or $drives[0].Path -ne $disk) {
-        throw "Review the state and disks of $pending in Hyper-V Manager."
-    }
-} elseif ((Test-Path -LiteralPath $disk) -or (Test-Path -LiteralPath $seed)) {
+if ($machines.Name -contains $pending) {
+    throw "Inspect the incomplete $pending VM in Hyper-V Manager before retrying."
+}
+if ((Test-Path -LiteralPath $disk) -or (Test-Path -LiteralPath $seed)) {
     throw "Refusing to overwrite existing installation files in $root."
 }
 
@@ -114,11 +106,6 @@ if (!$Architecture) {
 
 # The installer uses the Default Switch for internet access.
 $internet = Get-VMSwitch -Name 'Default Switch'
-
-if ($UbuntuIso) {
-    $iso = Get-Item -LiteralPath $UbuntuIso
-    if ($iso.PSIsContainer -or $iso.Extension -ne '.iso') { throw 'Choose an Ubuntu installer ISO.' }
-}
 
 # =============================================================================
 # MARK: Reserve the private management link
@@ -135,9 +122,8 @@ if ($internal) {
         throw "Expected a dedicated internal switch named $management."
     }
 
-    # The installer may already own the private link after a failed setup.
     $peers = Get-VMNetworkAdapter -All | Where-Object {
-        !$_.IsManagementOs -and $_.SwitchName -eq $management -and (!$vm -or $_.VMId -ne $vm.Id)
+        !$_.IsManagementOs -and $_.SwitchName -eq $management
     }
     if ($peers) { throw "Another VM is already using $management." }
 }
@@ -159,9 +145,7 @@ if (!$PSCmdlet.ShouldProcess($disk, 'Prepare the installer and create the privat
 
 # Finish the download before making any changes to Hyper-V.
 [void][IO.Directory]::CreateDirectory($root)
-if (!$UbuntuIso) {
-    $iso = & "$PSScriptRoot/_ubuntu.win.ps1" -Directory $root -Architecture $Architecture
-}
+$iso = & "$PSScriptRoot/_ubuntu.win.ps1" -Directory $root -Architecture $Architecture
 
 if (!$internal) {
     New-VMSwitch -Name $management -SwitchType Internal | Out-Null
@@ -188,53 +172,39 @@ if (!$assigned) {
 # MARK: Create the server
 # =============================================================================
 
-# A failed setup keeps its temporary name. Never recreate or resize its disk.
-if (!$vm) {
-    $vmOptions = @{
-        Name = $pending
-        Generation = 2
-        MemoryStartupBytes = 4GB
-        Path = $root
-        NewVHDPath = $disk
-        NewVHDSizeBytes = 100GB
-        SwitchName = $internet.Name
-    }
-    $vm = New-VM @vmOptions
+# Keep a separate name until the first boot succeeds. An interrupted
+# installer must never be mistaken for a server on the next deployment.
+$vmOptions = @{
+    Name = $pending
+    Generation = 2
+    MemoryStartupBytes = 4GB
+    Path = $root
+    NewVHDPath = $disk
+    NewVHDSizeBytes = 100GB
+    SwitchName = $internet.Name
 }
+$vm = New-VM @vmOptions
+Set-VM -VM $vm -ProcessorCount 4 `
+    -AutomaticStartAction Nothing `
+    -AutomaticCheckpointsEnabled $false
 
-# Derive stable, locally administered addresses so retries match the seed.
+# Netplan matches both adapters by MAC address, independent of device order.
 $id = $vm.Id.ToString('N')
 $internetMac = '02' + $id.Substring(0, 10)
 $managementMac = '06' + $id.Substring(0, 10)
+Set-VMNetworkAdapter -VMNetworkAdapter (Get-VMNetworkAdapter -VM $vm) `
+    -StaticMacAddress $internetMac
+Add-VMNetworkAdapter -VM $vm -Name Management `
+    -SwitchName $management `
+    -StaticMacAddress $managementMac
 
-# Configure only the internet adapter when both adapters already exist.
-$adapters = Get-VMNetworkAdapter -VM $vm
-$external = @($adapters | Where-Object SwitchName -eq $internet.Name)
-if ($external.Count -ne 1) { throw "Check the Default Switch adapter on $pending." }
-Set-VMNetworkAdapter -VMNetworkAdapter $external[0] -StaticMacAddress $internetMac
-if ($adapters.SwitchName -notcontains $management) {
-    Add-VMNetworkAdapter -VM $vm -Name Management `
-        -SwitchName $management `
-        -StaticMacAddress $managementMac
-}
+& "$PSScriptRoot/_seed.win.ps1" -Path $seed `
+    -Architecture $Architecture `
+    -InternetMac ($internetMac -replace '(..)(?=.)', '$1:') `
+    -ManagementMac ($managementMac -replace '(..)(?=.)', '$1:')
 
-# Netplan identifies both adapters by the addresses written into the seed ISO.
-if (!(Test-Path -LiteralPath $seed)) {
-    & "$PSScriptRoot/_seed.win.ps1" -Path $seed `
-        -Architecture $Architecture `
-        -InternetMac ($internetMac -replace '(..)(?=.)', '$1:') `
-        -ManagementMac ($managementMac -replace '(..)(?=.)', '$1:')
-}
-
-# Reuse attached media after an interrupted setup.
-$drives = Get-VMDvdDrive -VM $vm
-$dvd = $drives | Where-Object Path -eq $iso.FullName
-if (!$dvd) {
-    $dvd = Add-VMDvdDrive -VM $vm -Path $iso.FullName -Passthru
-}
-if ($drives.Path -notcontains $seed) {
-    Add-VMDvdDrive -VM $vm -Path $seed
-}
+$dvd = Add-VMDvdDrive -VM $vm -Path $iso.FullName -Passthru
+Add-VMDvdDrive -VM $vm -Path $seed
 
 # Boot the signed Ubuntu installer with the Linux-compatible Secure Boot template.
 Set-VMFirmware -VM $vm `
@@ -242,10 +212,6 @@ Set-VMFirmware -VM $vm `
     -SecureBootTemplate MicrosoftUEFICertificateAuthority `
     -FirstBootDevice $dvd
 
-# Keep the temporary name and disable automatic boot until startup succeeds.
-Set-VM -VM $vm -ProcessorCount 4 `
-    -AutomaticStartAction Nothing `
-    -AutomaticCheckpointsEnabled $false
 Start-VM -VM $vm
 Rename-VM -VM $vm -NewName $name
 Set-VM -Name $name @startup

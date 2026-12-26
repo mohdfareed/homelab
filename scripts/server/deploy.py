@@ -14,7 +14,7 @@ from storage import check_storage
 
 
 def main() -> None:
-    """Preflight storage and secrets before starting Docker or changing services."""
+    """Validate storage and secrets, then build and start the server's Compose projects."""
 
     # Compose records the checkout as its working directory.
     if Path.cwd() != Path.home().resolve() / "homelab":
@@ -28,18 +28,9 @@ def main() -> None:
     if not projects:
         raise RuntimeError("No Compose projects to deploy")
 
-    # Resolve every project's references before changing the first service.
+    media = check_storage()
     env = authenticate(projects)
-
-    # Provision with the login environment. Only op receives the account token.
-    subprocess.run(["sh", "scripts/server/init_storage.sh"], check=True)
-
-    # Only deployment creates missing media folders on the verified disk.
-    media = check_storage(prepare=True)
     env.update(compose_settings(media))
-
-    subprocess.run(["sh", "scripts/server/init_docker.sh"], check=True)
-    subprocess.run(["sh", "scripts/server/init_samba.sh"], check=True)
 
     for project, op in projects.items():
         print(f"Deploying {project.name}...", flush=True)

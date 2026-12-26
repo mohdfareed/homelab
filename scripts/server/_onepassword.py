@@ -11,7 +11,7 @@ _TOKEN = Path.home() / ".config/machine/credentials/1password-token"
 
 
 def authenticate(projects: dict[Path, list[str]]) -> dict[str, str]:
-    """Use the server's service account. Only save a replacement after all checks pass."""
+    """Verify project access, save a validated token and return the CLI environment."""
 
     # Connect credentials would take precedence over the server's service account.
     env = os.environ.copy()
@@ -41,7 +41,8 @@ def authenticate(projects: dict[Path, list[str]]) -> dict[str, str]:
 
 
 def _has_access(projects: dict[Path, list[str]], env: dict[str, str]) -> bool:
-    """Use a no-op child to distinguish secret loading failures from Docker failures."""
+    """Check whether 1Password can resolve every project's secret references."""
+    # Probe with a no-op so Docker failures cannot trigger a token prompt.
     for project, command in projects.items():
         probe = [*command, "--", "/usr/bin/true"]
         if subprocess.run(probe, cwd=project, env=env, check=False).returncode:

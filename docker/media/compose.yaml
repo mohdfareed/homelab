@@ -99,6 +99,10 @@ services:
   # ===========================================================================
 
   watchlist-sync:
+    # Scryer can accept connections before its GraphQL API is ready.
+    depends_on:
+      scryer:
+        condition: service_healthy
     build:
       pull: true
       context: https://github.com/mohdfareed/watchlist-sync.git#latest
@@ -117,7 +121,7 @@ services:
         source: ${MC_HOMELAB_STORAGE_DIR:?}/watchlist-sync
         target: /config
         bind:
-          create_host_path: true
+          create_host_path: false
 
     logging:
       driver: json-file

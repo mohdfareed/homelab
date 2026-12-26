@@ -33,11 +33,10 @@ flowchart TD
 
 ## Kickstart
 
-1. Run `homelab deploy` on the host.
+1. Run `homelab deploy` in PowerShell on Windows.
 2. For a new server, open [Plex Claim](https://www.plex.tv/claim) **when
    prompted** and paste the short-lived token into the hidden prompt.
-   Servers already signed in skip this step. If a token expires, run
-   `homelab deploy` again and use a new one.
+   If the token expires, run `homelab deploy` again with a new token.
 
 ## Services Setup
 
@@ -54,7 +53,7 @@ Create the admin account, then configure:
 - Libraries: `/data/movies`, `/data/series`, and `/data/anime` if used.
 - Connect Weaver at `http://weaver:9090` with the API key created above.
   Set NZBGet type to Weaver.
-- Usenet indexer (`api.nzbgeek.info`) to Weaver.
+- Add `api.nzbgeek.info` as a Usenet indexer in Scryer and route downloads to Weaver.
 - OpenSubtitles: wanted languages.
   - Enable timing correction and set thresholds to 100% with 180s max offset.
 - Set `Import Behavior` of all catalogs to `Move`.
@@ -87,5 +86,5 @@ Supply the list owner's `SCRYER_API_KEY` through the launcher's secret
 references. The owner needs **Manage System Settings** for watch history.
 
 [watchlist-sync](https://github.com/mohdfareed/watchlist-sync) asks Scryer to
-refresh all enabled personal lists every 60 seconds and watch history from
+refresh all enabled personal lists every 15 seconds and watch history from
 all enabled media servers every 15 minutes.

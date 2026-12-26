@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resolve server storage for the homelab."""
+"""Validate server storage and report HDD usage by folder."""
 
 import os
 import re
@@ -14,12 +14,15 @@ from pathlib import Path
 
 
 def app_state() -> Path:
-    """Keep service state and its backup source on the server system disk."""
+    """Return the directory shared by application bind mounts and Restic backups."""
     return Path.home() / ".homelab"
 
 
 def check_storage(*, prepare: bool = False) -> Path:
-    """Only deployment may create the media layout on the verified disk."""
+    """Return the media root after verifying the HDD and writable library directories.
+
+    During setup, pass ``prepare=True`` to create missing library directories.
+    """
     media = _mount() / "Media"
     folders = (
         "movies",
@@ -40,7 +43,7 @@ def check_storage(*, prepare: bool = False) -> Path:
 
 
 def _mount() -> Path:
-    """Require the configured HDD before creating or using directories."""
+    """Return the storage mount after matching its filesystem UUID to fstab."""
 
     # An empty mount point on the system disk must never pass as the storage HDD.
     mount = Path("/srv/storage")
@@ -75,7 +78,7 @@ def _mount() -> Path:
 
 
 def _usage(root: Path) -> None:
-    """Scan the shared folders only when the host requests a breakdown."""
+    """Report folder sizes, unaccounted space and available capacity on the HDD."""
     folders = {
         root / "Media": "Media",
         root / "Drive": "Drive",
@@ -98,6 +101,9 @@ def _usage(root: Path) -> None:
 
 
 if __name__ == "__main__":
-    root = _mount()
-    if sys.argv[1:] == ["--usage"]:
-        _usage(root)
+    if sys.argv[1:] == ["--prepare"]:
+        check_storage(prepare=True)
+    elif sys.argv[1:] == ["--usage"]:
+        _usage(_mount())
+    else:
+        _mount()

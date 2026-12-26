@@ -11,7 +11,7 @@ from storage import app_state
 
 
 def compose_settings(media: Path) -> dict[str, str]:
-    """Run media apps with the deploying user's UID, GID and server timezone."""
+    """Return Compose paths, the server timezone and the deploying user's UID and GID."""
     if sys.platform == "win32":
         raise RuntimeError("This script runs on the Linux server. Use 'homelab deploy' instead.")
 
@@ -28,7 +28,7 @@ def compose_settings(media: Path) -> dict[str, str]:
 
 
 def first_run_settings(project: Path) -> dict[str, str]:
-    """Prompt after image builds only if Plex has no account token."""
+    """Collect an optional Plex claim token for an interactive media deployment."""
     if project.name != "media" or not sys.stdin.isatty():
         return {}
 
