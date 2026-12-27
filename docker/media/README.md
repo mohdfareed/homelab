@@ -42,7 +42,18 @@ flowchart TD
 
 ### Weaver
 
-- Set server `news.newsdemon.com:563` (enable TLS and set connections=50).
+In **Settings → Providers**, use the same NewsDemon credentials for both
+servers. Enable SSL/TLS on port `563` and leave **Retention** at `0` days.
+
+| Host                 | Connections | Priority | Backfill server |
+| -------------------- | ----------- | -------- | --------------- |
+| `news.newsdemon.com` | 40          | 0        | Off             |
+| `eu.newsdemon.com`   | 10          | 1        | On              |
+
+Test and save the primary server first to stay within the 50-connection limit.
+Select **Add provider** for the EU server, then test and save it. Weaver uses
+it only for articles missing from the primary server.
+
 - In **Settings -> Security**, create an **integration** API key for Scryer.
 - Set download path in settings to `/data/downloads`.
 
