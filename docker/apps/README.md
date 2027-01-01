@@ -9,7 +9,7 @@ Put the ID in [env.txt](env.txt) and give the service account
 read access. Set `STORE_TOKEN` to a fine-grained token for the
 `pple-app-releases` repo only. Grant Contents read for releases
 and Actions read and write for dispatch and status. Only the running
-catalog receives this token. Apple credentials stay in GitHub Actions.
+store receives this token. Apple credentials stay in GitHub Actions.
 
 > Rebuild the service to pick up published changes.
 > New signed apps sync automatically.
@@ -20,10 +20,10 @@ grant. See the [policy example](https://github.com/mohdfareed/machine/blob/main/
 The gateway forwards the identity and grant. The private workflow checks
 app ownership or write access before building and again before signing.
 
-Start apps before the gateway. Only the gateway and catalog should share
-the apps network. The catalog trusts Serve's identity and capability
+Start apps before the gateway. Only the gateway and store should share
+the apps network. The store trusts Serve's identity and capability
 headers. Do not publish its port. The app cache is disposable.
 
-Opening or refocusing the catalog checks GitHub Releases.
+Opening or refocusing the store checks GitHub Releases.
 The server checks GitHub Releases on startup and every 30 seconds,
-even when the catalog is closed.
+even when the store is closed.

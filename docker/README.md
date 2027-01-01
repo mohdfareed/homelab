@@ -35,7 +35,7 @@ TS_DOCKER_AUTHKEY="op://<vault-id>/<item-id>/<field-id>"
 | `files`                    | `tcp:445` | Authenticated SMB for Drive and Time Machine |
 | `dashboard`                | `tcp:443` | HTTPS website                                |
 | `plex`, `scryer`, `weaver` | `tcp:443` | HTTPS website                                |
-| `apps`                     | `tcp:443` | [Private Apple app catalog](apps/README.md)  |
+| `apps`                     | `tcp:443` | [Private Apple app store](apps/README.md)    |
 
 ### Gateway network
 
