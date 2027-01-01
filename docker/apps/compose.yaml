@@ -5,7 +5,6 @@ services:
     build:
       context: https://github.com/mohdfareed/apple-app-store.git#main
       pull: true
-      secrets: [GIT_AUTH_TOKEN]
     container_name: app-store
     restart: unless-stopped
     labels:
@@ -15,16 +14,11 @@ services:
       homepage.href: https://apps.${TAILNET_NAME:?}.ts.net
       homepage.description: Personal Apple apps
     environment:
-      PUBLISHER_CLIENT_ID: ${PUBLISHER_CLIENT_ID:-}
-      PUBLISHER_PRIVATE_KEY: ${PUBLISHER_PRIVATE_KEY:-}
+      STORE_REPOSITORY: mohdfareed/apple-app-releases
       STORE_ORIGIN: https://apps.${TAILNET_NAME:?}.ts.net
       STORE_TOKEN: ${STORE_TOKEN:?Set STORE_TOKEN in the apps Environment}
     volumes:
       - app-cache:/data
-
-secrets:
-  GIT_AUTH_TOKEN:
-    environment: STORE_TOKEN
 
 volumes:
   app-cache:

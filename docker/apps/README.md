@@ -6,16 +6,23 @@ for the page, installation manifests and downloads.
 
 Give the [apps project](compose.yaml) its own 1Password Environment.
 Put the ID in [env.txt](env.txt) and give the service account
-read access. Set `STORE_TOKEN` to a fine-grained GitHub token with read-only
-Contents access to `mohdfareed/apple-app-store` alone. BuildKit uses it to
-fetch the private source and the running catalog reads published releases.
-The app cache is disposable. Signing keys stay in GitHub Actions.
+read access. Set `STORE_TOKEN` to a fine-grained token for the
+`pple-app-releases` repo only. Grant Contents read for releases
+and Actions read and write for dispatch and status. Only the running
+catalog receives this token. Apple credentials stay in GitHub Actions.
 
-For Deploy, add `PUBLISHER_CLIENT_ID` and a dedicated PEM key in
-`PUBLISHER_PRIVATE_KEY` to the apps Environment. Use the Publisher GitHub
-App with Actions write access only on the store. Apply the Tailscale policy
-and start apps before the gateway. Only the gateway and catalog should
-share the apps network because the catalog trusts Serve's capability header.
+> Rebuild the service to pick up published changes.
+> New signed apps sync automatically.
+
+Grant HTTPS to `svc:apps` on TCP 443 for browsing and installation. For
+deployment, give each person their own GitHub ID in the Tailscale app
+grant. See the [policy example](https://github.com/mohdfareed/machine/blob/main/config/modules/tailscale/tailscale.acl.jsonc).
+The gateway forwards the identity and grant. The private workflow checks
+app ownership or write access before building and again before signing.
+
+Start apps before the gateway. Only the gateway and catalog should share
+the apps network. The catalog trusts Serve's identity and capability
+headers. Do not publish its port. The app cache is disposable.
 
 Opening or refocusing the catalog checks GitHub Releases.
 The server checks GitHub Releases on startup and every 30 seconds,
