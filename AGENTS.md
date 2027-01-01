@@ -29,7 +29,7 @@ of `mohdfareed/machine`. It must remain usable as a standalone server checkout.
 - Keep services private. Use one Tailscale gateway and the independent VM
   management link. Never enable Funnel, publish container ports on the host
   or expose SSH or SMB to the LAN. Use `tag:homelab` for the gateway and
-  Services. Add `tag:media` only to family-facing web Services.
+  Services. Grant user groups access to named Services and ports.
 - Follow `docker/README.md` for new services. Keep service names out of the
   launcher and dashboard labels beside their apps. Use Usenet only through
   Weaver for media acquisition.

@@ -14,7 +14,7 @@ Later entries take precedence. Use `secrets.env` for vault references only.
 
 1. Follow the [tailnet policy and Service setup](https://github.com/mohdfareed/machine/blob/main/config/modules/tailscale/README.md).
    Reserve the Services below with `tag:homelab`.
-   Add `tag:media` only to web Services intended for family members.
+   Grant groups access by Service name and port in the tailnet policy.
 2. Create a reusable [auth key](https://login.tailscale.com/admin/settings/keys)
    tagged `tag:homelab`. Pre-approval and ephemeral registration are optional.
    Store the key in the vault item referenced by `TS_DOCKER_AUTHKEY`.
