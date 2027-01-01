@@ -11,6 +11,12 @@ Contents access to `mohdfareed/apple-app-store` alone. BuildKit uses it to
 fetch the private source and the running catalog reads published releases.
 The app cache is disposable. Signing keys stay in GitHub Actions.
 
+For Deploy, add `PUBLISHER_CLIENT_ID` and a dedicated PEM key in
+`PUBLISHER_PRIVATE_KEY` to the apps Environment. Use the Publisher GitHub
+App with Actions write access only on the store. Apply the Tailscale policy
+and start apps before the gateway. Only the gateway and catalog should
+share the apps network because the catalog trusts Serve's capability header.
+
 Opening or refocusing the catalog checks GitHub Releases.
 The server checks GitHub Releases on startup and every 30 seconds,
 even when the catalog is closed.

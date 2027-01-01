@@ -13,7 +13,9 @@ services:
     hostname: homelab-server
     restart: unless-stopped
     networks:
+      apps: {}
       default:
+        gw_priority: 1
         ipv4_address: 172.30.247.2
     extra_hosts:
       - "host.docker.internal:host-gateway"
@@ -37,6 +39,9 @@ services:
       - homelab-gateway-state:/var/lib/tailscale
 
 networks:
+  apps:
+    name: homelab-apps
+    external: true
   default:
     name: homelab
     external: true
