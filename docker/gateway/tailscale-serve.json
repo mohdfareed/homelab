@@ -28,6 +28,14 @@
         }
       }
     },
+    "svc:apps": {
+      "TCP": {"443": {"HTTPS": true}},
+      "Web": {
+        "apps.__TAILNET_NAME__.ts.net:443": {
+          "Handlers": {"/": {"Proxy": "http://app-store:8080"}}
+        }
+      }
+    },
     "svc:dashboard": {
       "TCP": {"443": {"HTTPS": true}},
       "Web": {

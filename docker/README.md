@@ -30,10 +30,12 @@ TAILNET_NAME="op://<vault-id>/<item-id>/<field-id>"
 TS_DOCKER_AUTHKEY="op://<vault-id>/<item-id>/<field-id>"
 ```
 
-| Service                                 | Endpoint  | Use                                          |
-| --------------------------------------- | --------- | -------------------------------------------- |
-| `files`                                 | `tcp:445` | Authenticated SMB for Drive and Time Machine |
-| `dashboard`, `plex`, `scryer`, `weaver` | `tcp:443` | HTTPS                                        |
+| Service                    | Endpoint  | Use                                          |
+| -------------------------- | --------- | -------------------------------------------- |
+| `files`                    | `tcp:445` | Authenticated SMB for Drive and Time Machine |
+| `dashboard`                | `tcp:443` | HTTPS website                                |
+| `plex`, `scryer`, `weaver` | `tcp:443` | HTTPS website                                |
+| `apps`                     | `tcp:443` | [Private Apple app catalog](apps/README.md)  |
 
 ### Gateway network
 
